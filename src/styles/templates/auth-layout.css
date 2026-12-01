@@ -1,0 +1,14 @@
+.login-layout {
+  display: grid;
+  min-height: 100vh;
+}
+@media (min-width: 1024px) {
+  .login-layout { grid-template-columns: 1fr 1fr; }
+}
+.login-form-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8) var(--space-6);
+}
+.login-form-container { width: 100%; max-width: 360px; }

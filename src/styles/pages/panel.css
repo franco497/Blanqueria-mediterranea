@@ -1,0 +1,25 @@
+.card-grid {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+@media (min-width: 640px) {
+  .card-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .card-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+.card-link { display: block; }
+.card-link .card {
+  height: 100%;
+  transition: border-color 0.15s, background 0.15s;
+}
+.card-link:hover .card {
+  border-color: var(--color-primary);
+  background: #f6f1ea;
+}
+
+.card-title { font-size: 1.25rem; font-weight: 600; }
+.card-detail { font-size: 0.875rem; color: var(--color-muted); margin-top: var(--space-2); }
+.card-cta { font-size: 0.875rem; font-weight: 500; color: var(--color-primary); margin-top: var(--space-4); }

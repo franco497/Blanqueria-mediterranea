@@ -1,0 +1,4 @@
+h1, h2, h3, h4 { font-weight: 600; line-height: 1.2; }
+p { line-height: 1.5; }
+#root { min-height: 100vh; }
+.page-loading { padding: var(--space-8); text-align: center; color: var(--color-muted); }

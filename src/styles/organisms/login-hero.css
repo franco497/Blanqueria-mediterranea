@@ -1,0 +1,10 @@
+.login-hero {
+  display: none;
+  background: var(--color-primary);
+  background-image: url("../../assets/hero-blanqueria.jpg");
+  background-size: cover;
+  background-position: center;
+}
+@media (min-width: 1024px) {
+  .login-hero { display: block; }
+}

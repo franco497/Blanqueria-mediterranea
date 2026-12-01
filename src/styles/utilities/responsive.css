@@ -1,0 +1,7 @@
+@media (max-width: 639px) {
+  .page-content { padding: var(--space-6) var(--space-4); }
+  .page-title { font-size: 1.5rem; }
+  .mercaderia-grid,
+  .pedidos-grid { grid-template-columns: 1fr !important; }
+  .form-row { grid-template-columns: 1fr; }
+}

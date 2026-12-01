@@ -1,0 +1,65 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Login } from "../pages/Login";
+import { Panel } from "../pages/Panel";
+import { Mercaderia } from "../pages/Mercaderia";
+import { PedidosRecibidos } from "../pages/PedidosRecibidos";
+import { Equipo } from "../pages/Equipo";
+import { Pedidos } from "../pages/Pedidos";
+import { NotFound } from "../pages/NotFound";
+import { ProtectedRoute } from "./ProtectedRoute";
+
+export function AppRouter() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Login />} />
+
+        {/* Admin */}
+        <Route
+          path="/panel"
+          element={
+            <ProtectedRoute rol="admin">
+              <Panel />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/mercaderia"
+          element={
+            <ProtectedRoute rol="admin">
+              <Mercaderia />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/pedidos-recibidos"
+          element={
+            <ProtectedRoute rol="admin">
+              <PedidosRecibidos />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/equipo"
+          element={
+            <ProtectedRoute rol="admin">
+              <Equipo />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Vendedora */}
+        <Route
+          path="/pedidos"
+          element={
+            <ProtectedRoute rol="ventas">
+              <Pedidos />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}

@@ -1,0 +1,40 @@
+import { Link } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+
+const opciones = [
+  { to: "/mercaderia", titulo: "Mercadería", detalle: "Cargá, modificá y borrá productos." },
+  { to: "/pedidos-recibidos", titulo: "Pedidos recibidos", detalle: "Vé los pedidos y marcá su estado." },
+  { to: "/equipo", titulo: "Equipo", detalle: "Cargá y gestioná a las vendedoras." },
+];
+
+export function Panel() {
+  const { profile, signOut } = useAuth();
+
+  return (
+    <div className="app-layout">
+      <header className="app-header">
+        <div>
+          <p className="brand-small">Blanquería</p>
+          <h2 className="brand-title">Mediterránea</h2>
+        </div>
+        <button className="btn-outline" onClick={signOut}>Salir</button>
+      </header>
+      <main className="page-content">
+        <p className="page-kicker">Panel</p>
+        <h1 className="page-title">Hola, {profile?.nombre || "Clarisa"}</h1>
+        <p className="page-subtitle">¿Qué querés hacer hoy?</p>
+        <div className="card-grid">
+          {opciones.map((o) => (
+            <Link key={o.to} to={o.to} className="card-link">
+              <div className="card">
+                <h2 className="card-title">{o.titulo}</h2>
+                <p className="card-detail">{o.detalle}</p>
+                <p className="card-cta">Entrar →</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </main>
+    </div>
+  );
+}
