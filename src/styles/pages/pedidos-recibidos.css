@@ -1,0 +1,90 @@
+.pedidos-lista {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-6) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pedido-card {
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pedido-card.entregado {
+  opacity: 0.85;
+  background: #faf8f5;
+}
+
+.pedido-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.pedido-vendedora {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.pedido-acciones {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.pedido-edicion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+
+.pedido-estados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.estado-activo {
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  cursor: default;
+}
+
+.pedido-items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: 0.875rem;
+}
+.pedido-item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.pedido-total {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-3);
+  font-weight: 600;
+}
+
+.pedido-total-inline {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.entregas-section {
+  margin-top: var(--space-12);
+}
