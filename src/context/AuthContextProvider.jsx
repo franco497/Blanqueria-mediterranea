@@ -8,19 +8,25 @@ export function AuthContextProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   async function fetchProfile(userId) {
-    console.log("Fetching profile para:", userId);
+    // Asegurar que el token de sesión esté asentado antes de consultar
+    await supabase.auth.getSession();
+
     const { data, error } = await supabase
       .from("profiles")
       .select("id, rol, nombre")
       .eq("id", userId)
       .single();
-    console.log("PROFILE DATA:", data, "ERROR:", error);
-    setProfile(data);
+
+    if (error) {
+      console.error("Error cargando profile:", error);
+      setProfile(null);
+    } else {
+      setProfile(data);
+    }
     setLoading(false);
   }
 
   useEffect(() => {
-    // 1. Leer sesión inicial
     supabase.auth.getSession().then(({ data }) => {
       console.log("GETSESSION:", data.session);
       setSession(data.session);
@@ -31,21 +37,18 @@ export function AuthContextProvider({ children }) {
       }
     });
 
-    // 2. Escuchar cambios
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, newSession) => {
-        console.log("AUTHCHANGE:", newSession);
-        setSession(newSession);
-        if (newSession) {
-          fetchProfile(newSession.user.id);
-        } else {
-          setProfile(null);
-          setLoading(false);
-        }
+    const { data: sub } = supabase.auth.onAuthStateChange((_evt, s) => {
+      console.log("AUTHCHANGE:", s);
+      setSession(s);
+      if (s) {
+        fetchProfile(s.user.id);
+      } else {
+        setProfile(null);
+        setLoading(false);
       }
-    );
+    });
 
-    return () => subscription.unsubscribe();
+    return () => sub.subscription.unsubscribe();
   }, []);
 
   async function signIn(email, password) {
