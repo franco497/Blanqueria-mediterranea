@@ -2,7 +2,7 @@
 
 Sistema web de gestión para una blanquería, desarrollado con **React + Vite + Supabase**, que permite administrar el catálogo de productos, recibir pedidos de las vendedoras y gestionar el equipo de trabajo. La autenticación se realiza con **email y contraseña** mediante Supabase Auth.
 
-🔗 **Demo:** https://blanqueria-mediterranea.netlify.app
+<!-- 🔗 **Demo:** https://blanqueria-mediterranea.netlify.app -->
 
 ---
 
