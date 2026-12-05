@@ -25,7 +25,7 @@ Sistema web de gestión para una blanquería, desarrollado con **React + Vite + 
 ---
 
 ## 📸 Capturas de pantalla
-
+<!-- 
 ### 🔐 Login
 
 ![Pantalla de login](./screenshots/01-login.png)
@@ -48,7 +48,7 @@ Sistema web de gestión para una blanquería, desarrollado con **React + Vite + 
 
 ### 👥 Equipo
 
-![Gestión de equipo](./screenshots/06-equipo.png)
+![Gestión de equipo](./screenshots/06-equipo.png) -->
 
 ---
 
@@ -90,6 +90,7 @@ PostgreSQL mediante **Supabase**, utilizando **5 tablas relacionales** y **Row L
 ### 🛒 Envío de pedido (vendedora)
 
 ```text
+
 Vendedora inicia sesión con email y contraseña
         ↓
 Ve el catálogo agrupado por categoría
@@ -110,6 +111,8 @@ Se genera un enlace wa.me con el resumen
         ↓
 La vendedora puede notificar a la admin por WhatsApp
 
+
+
 Admin inicia sesión con email y contraseña
         ↓
 Ve el panel con las secciones: Mercadería, Pedidos recibidos, Equipo
@@ -124,6 +127,8 @@ Puede borrar el pedido (con confirmación)
         ↓
 Los pedidos entregados pasan al "Registro de entregas"
 
+
+
 Admin completa el formulario en /equipo (nombre, email, contraseña)
         ↓
 El frontend invoca la Edge Function crear-vendedora
@@ -135,6 +140,8 @@ Usa service_role para llamar a auth.admin.createUser()
 El trigger handle_new_user crea el perfil con rol 'ventas'
         ↓
 La vendedora aparece en la lista y puede iniciar sesión
+
+
 
 /
 ├── src/
@@ -166,6 +173,7 @@ La vendedora aparece en la lista y puede iniciar sesión
 ├── vite.config.js
 └── netlify.toml         # (opcional) configuración de deploy
 
+
 🧪 Entornos
 El proyecto está configurado para trabajar con dos entornos de Supabase:
 
@@ -174,19 +182,18 @@ Local	Supabase CLI + Docker	.env.local
 Producción	Supabase Cloud + Netlify	Variables en Netlify UI
 
 🚀 Instalación y desarrollo local
+
 Requisitos
 Node.js 18+
-
 Docker Desktop
-
 Supabase CLI
 
 🌐 Deploy en producción
+
 Crear el proyecto en Supabase Cloud y aplicar el schema.sql en el SQL Editor.
-
 Crear el bucket productos en Storage (público) y las políticas.
+Desplegar la Edge Function.
 
-Desplegar la Edge Function:
 
 📖 Referencias bibliográficas
 El gran libro de HTML5, CSS3 y Javascript
