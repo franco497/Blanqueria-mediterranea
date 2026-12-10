@@ -1,66 +1,214 @@
-/* src/styles/pages/login.css */
+/* src/styles/pages/login.css
+   Paleta pastel inspirada en el logo "Mediterránea" */
+
 .login-layout {
+  /* Paleta del login (podés mover estas variables a tu :root si querés) */
+  --login-mint: #cfe3e1;
+  --login-mint-soft: #e9f3f2;
+  --login-mint-deep: #8fbab6;
+  --login-ink: #2b2f33;
+  --login-muted: #7a8588;
+  --login-bg: #fbfcfb;
+  --login-border: #d9e6e4;
+  --login-danger: #d98a8a;
+
   display: grid;
   min-height: 100vh;
+  background: var(--login-bg);
+  color: var(--login-ink);
 }
+
 @media (min-width: 1024px) {
   .login-layout { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- Hero con la imagen ---------- */
 .login-hero {
   display: none;
-  background: var(--color-primary);
-  /* reemplazá con background-image: url(...) cuando tengas la imagen */
+  position: relative;
+  background-color: #fcfcfb;
+  background-image: url("/login-hero.jpg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
 }
+
+/* Borde suave y degradé pastel del lado del formulario */
+.login-hero::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 90px;
+  background: linear-gradient(to right, transparent, var(--login-mint-soft));
+  pointer-events: none;
+}
+
 @media (min-width: 1024px) {
   .login-hero { display: block; }
 }
+
+/* ---------- Formulario ---------- */
 .login-form-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-8) var(--space-6);
+  padding: var(--space-8, 2rem) var(--space-6, 1.5rem);
+  background:
+    radial-gradient(circle at 85% 10%, var(--login-mint-soft) 0%, transparent 45%),
+    radial-gradient(circle at 10% 95%, var(--login-mint-soft) 0%, transparent 40%),
+    var(--login-bg);
 }
-.login-form-container { width: 100%; max-width: 360px; }
+
+.login-form-container {
+  width: 100%;
+  max-width: 400px;
+  padding: 2.5rem 2rem;
+  background: #ffffff;
+  border: 1px solid var(--login-border);
+  border-radius: 28px;
+  box-shadow:
+    0 2px 6px rgba(143, 186, 182, 0.12),
+    0 24px 60px -20px rgba(143, 186, 182, 0.35);
+}
+
 .login-brand-small {
-  font-size: 0.75rem;
+  display: inline-block;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.7rem;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.3em;
-  color: var(--color-muted);
+  color: #5f8f8a;
+  background: var(--login-mint-soft);
+  border-radius: 999px;
 }
+
 .login-brand-title {
   font-size: 2.5rem;
   font-weight: 600;
-  margin-top: var(--space-2);
+  line-height: 1.1;
+  margin-top: var(--space-3, 0.75rem);
+  color: var(--login-ink);
+  letter-spacing: -0.01em;
 }
+
 .login-subtitle {
-  font-size: 0.875rem;
-  color: var(--color-muted);
-  margin-top: var(--space-3);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--login-muted);
+  margin-top: var(--space-3, 0.75rem);
 }
-.login-form { margin-top: var(--space-8); display: flex; flex-direction: column; gap: var(--space-4); }
-/* .form-field { display: flex; flex-direction: column; gap: var(--space-2); }
-.form-field label { font-size: 0.875rem; font-weight: 500; }
+
+.login-form {
+  margin-top: var(--space-8, 2rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5, 1.25rem);
+}
+
+/* ---------- Campos y labels ---------- */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.form-field label {
+  padding-left: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5f8f8a;
+  transition: color 0.2s ease;
+}
+
+.form-field:focus-within label {
+  color: var(--login-ink);
+}
+
 .form-field input {
-  height: 36px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  font-size: 0.875rem;
-} */
-.form-error { color: var(--color-danger); font-size: 0.875rem; }
-.btn-primary {
-  height: 36px;
-  background: var(--color-primary);
-  color: var(--color-white);
-  border: none;
-  border-radius: var(--radius-sm);
-  font-weight: 500;
-  cursor: pointer;
+  height: 48px;
+  padding: 0 1.25rem;
+  font-size: 0.95rem;
+  color: var(--login-ink);
+  background: var(--login-mint-soft);
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  outline: none;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.form-field input::placeholder {
+  color: #a7b4b6;
+}
+
+.form-field input:hover {
+  border-color: var(--login-border);
+}
+
+.form-field input:focus {
+  background: #ffffff;
+  border-color: var(--login-mint-deep);
+  box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.25);
+}
+
+/* ---------- Error ---------- */
+.form-error {
+  padding: 0.65rem 1rem;
+  font-size: 0.85rem;
+  color: #a85555;
+  background: #fbeeee;
+  border: 1px solid #f1d3d3;
+  border-radius: 999px;
+  text-align: center;
+}
+
+/* ---------- Botón (puntas redondeadas) ---------- */
+.btn-primary {
+  height: 50px;
+  margin-top: var(--space-2, 0.5rem);
+  padding: 0 2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  background: linear-gradient(135deg, #9fc7c3 0%, #7fb0ab 100%);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 10px 24px -10px rgba(95, 143, 138, 0.7);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+  box-shadow: 0 16px 30px -12px rgba(95, 143, 138, 0.8);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 6px 14px -8px rgba(95, 143, 138, 0.8);
+}
+
+.btn-primary:focus-visible {
+  outline: 3px solid rgba(143, 186, 182, 0.5);
+  outline-offset: 3px;
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ---------- Nota al pie ---------- */
 .login-note {
-  margin-top: var(--space-6);
+  margin-top: var(--space-6, 1.5rem);
   font-size: 0.75rem;
-  color: var(--color-muted);
+  color: var(--login-muted);
   text-align: center;
 }

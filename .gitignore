@@ -36,3 +36,4 @@ Thumbs.db
 supabase/functions/.env
 .vscode/supabase/.temp/
 .vscode/
+supabase/snippets/
