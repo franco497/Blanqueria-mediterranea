@@ -1,7 +1,102 @@
+/* src/styles/pages/cards.css
+   Grilla de tarjetas: fondo pastel, logo de agua, marca y saludo en pastel */
+
+:root {
+  --pastel-mint: #cfe3e1;
+  --pastel-mint-soft: #e9f3f2;
+  --pastel-mint-deep: #8fbab6;
+  --pastel-teal-text: #5f8f8a;
+  --pastel-ink: #2b2f33;
+  --pastel-muted: #7a8588;
+  --pastel-border: #d9e6e4;
+  --pastel-bg: linear-gradient(160deg, #eef6f5 0%, #e3efed 45%, #d5e7e4 100%);
+}
+
+/* ---------- Fondo pastel (solo en páginas con .card-grid) ---------- */
+html:has(.card-grid) {
+  background: #e3efed;
+}
+
+body:has(.card-grid) {
+  min-height: 100vh;
+  background: var(--pastel-bg);
+  background-attachment: fixed;
+}
+
+/* Logo como marca de agua detrás de toda la página */
+body:has(.card-grid)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url("/login-hero.jpg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: min(720px, 80vw);
+  opacity: 0.1;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Tus contenedores reales (según tu HTML): dejan ver el fondo, igual que en Mercadería */
+body:has(.card-grid) #root {
+  position: relative;
+  z-index: 1;
+}
+body:has(.card-grid) .app-layout {
+  background: transparent;
+}
+body:has(.card-grid) .app-header {
+  background: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--pastel-border);
+}
+
+/* "Blanquería" (p.brand-small del encabezado) */
+body:has(.card-grid) .app-header .brand-small {
+  color: #8fbab6 !important;
+}
+
+/* ---------- "Mediterránea" en color pastel (único cambio en el encabezado) ---------- */
+body:has(.card-grid) .brand-title,
+body:has(.card-grid) .brand-name,
+body:has(.card-grid) .app-title,
+body:has(.card-grid) .header-title,
+body:has(.card-grid) .site-title {
+  color: #5f8f8a;
+}
+
+/* ---------- "Hola, Clarisa" en color pastel (solo cambia el color) ---------- */
+body:has(.card-grid) .greeting,
+body:has(.card-grid) .user-greeting,
+body:has(.card-grid) .welcome,
+body:has(.card-grid) .header-user,
+body:has(.card-grid) .topbar-user,
+body:has(.card-grid) .user-name,
+body:has(.card-grid) .page-title {
+  color: #5f8f8a;
+}
+
+/* Respaldo sin nombres de clase: solo color del texto dentro de la barra superior.
+   No toca fondos, tamaños ni botones. */
+body:has(.card-grid) header,
+body:has(.card-grid) nav,
+body:has(.card-grid) .app-header,
+body:has(.card-grid) .topbar,
+body:has(.card-grid) .navbar {
+  color: #5f8f8a;
+}
+body:has(.card-grid) header :is(a, span, strong, p, h1, h2, h3):not([class*="btn"]),
+body:has(.card-grid) nav :is(a, span, strong, p, h1, h2, h3):not([class*="btn"]) {
+  color: #5f8f8a;
+}
+
+/* ---------- Grilla ---------- */
 .card-grid {
   display: grid;
-  gap: var(--space-4);
-  margin-top: var(--space-8);
+  gap: var(--space-5, 1.25rem);
+  margin-top: var(--space-8, 2rem);
 }
 @media (min-width: 640px) {
   .card-grid { grid-template-columns: repeat(2, 1fr); }
@@ -10,16 +105,109 @@
   .card-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
-.card-link { display: block; }
-.card-link .card {
-  height: 100%;
-  transition: border-color 0.15s, background 0.15s;
-}
-.card-link:hover .card {
-  border-color: var(--color-primary);
-  background: #f6f1ea;
+/* ---------- Tarjeta enlace ---------- */
+.card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 24px;
+  outline: none;
 }
 
-.card-title { font-size: 1.25rem; font-weight: 600; }
-.card-detail { font-size: 0.875rem; color: var(--color-muted); margin-top: var(--space-2); }
-.card-cta { font-size: 0.875rem; font-weight: 500; color: var(--color-primary); margin-top: var(--space-4); }
+.card-link .card {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease,
+    background 0.3s ease;
+}
+
+/* Franja pastel superior */
+.card-link .card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--pastel-mint), var(--pastel-mint-deep));
+  opacity: 0.8;
+  transition: height 0.3s ease, opacity 0.3s ease;
+}
+
+.card-link:hover .card {
+  transform: translateY(-6px);
+  border-color: var(--pastel-mint-deep);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 4px 12px rgba(143, 186, 182, 0.2),
+    0 32px 60px -24px rgba(143, 186, 182, 0.6);
+}
+
+.card-link:hover .card::before {
+  height: 8px;
+  opacity: 1;
+}
+
+.card-link:active .card {
+  transform: translateY(-2px);
+}
+
+.card-link:focus-visible .card {
+  box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.45);
+}
+
+/* ---------- Textos de la tarjeta ---------- */
+.card-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--pastel-ink);
+  margin-top: var(--space-2, 0.5rem);
+}
+
+.card-detail {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--pastel-muted);
+  margin-top: var(--space-2, 0.5rem);
+}
+
+/* Botón-píldora "Ver más / Ir a..." */
+.card-cta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding: 0.5rem 1.1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #3f6661;
+  background: var(--pastel-mint-soft);
+  border: 1.5px solid var(--pastel-border);
+  border-radius: 999px;
+  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.card-detail + .card-cta,
+.card-title + .card-cta {
+  margin-top: var(--space-5, 1.25rem);
+}
+
+.card-link:hover .card-cta {
+  background: linear-gradient(135deg, #9fc7c3 0%, #7fb0ab 100%);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+/* ---------- "Hola, Clarisa" (h1.page-title): color con prioridad ---------- */
+body:has(.card-grid) h1.page-title {
+  color: #5f8f8a !important;
+}
