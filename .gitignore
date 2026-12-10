@@ -34,4 +34,5 @@ Thumbs.db
 
 //secret key para pruebas en entorno local
 supabase/functions/.env
+.vscode/supabase/.temp/
 .vscode/
