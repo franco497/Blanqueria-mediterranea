@@ -3,6 +3,8 @@ import { useRol } from "../hooks/useRol";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
 import { formatearPrecio } from "../lib/productos";
+import { BackButton } from "../components/BackButton";
+import { Footer } from "../components/Footer";
 
 const ESTADOS = ["pendiente", "preparado", "entregado"];
 
@@ -27,14 +29,17 @@ export function PedidosRecibidos() {
       const { data, error } = await supabase
         .from("pedidos")
         .select(
-          "id, vendedora, nota, estado, created_at, pedido_items(id, nombre, precio, cantidad)"
+          "id, vendedora, nota, estado, created_at, pedido_items(id, nombre, precio, cantidad)",
         )
         .order("created_at", { ascending: false });
       if (error) throw error;
       setPedidos(data ?? []);
     } catch (e) {
       console.error(e);
-      setMensaje({ tipo: "error", texto: "No se pudieron cargar los pedidos." });
+      setMensaje({
+        tipo: "error",
+        texto: "No se pudieron cargar los pedidos.",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -52,7 +57,7 @@ export function PedidosRecibidos() {
         .eq("id", id);
       if (error) throw error;
       setPedidos((prev) =>
-        prev.map((p) => (p.id === id ? { ...p, estado } : p))
+        prev.map((p) => (p.id === id ? { ...p, estado } : p)),
       );
     } catch (e) {
       setMensaje({ tipo: "error", texto: e.message });
@@ -86,7 +91,8 @@ export function PedidosRecibidos() {
   }
 
   async function borrar(id) {
-    if (!confirm("¿Borrar este pedido? Esta acción no se puede deshacer.")) return;
+    if (!confirm("¿Borrar este pedido? Esta acción no se puede deshacer."))
+      return;
     try {
       const { error } = await supabase.from("pedidos").delete().eq("id", id);
       if (error) throw error;
@@ -110,7 +116,9 @@ export function PedidosRecibidos() {
           <h2 className="brand-title">Mediterránea</h2>
         </div>
         <div className="header-actions">
-          <span className="muted small">Hola, {profile?.nombre || "Clarisa"}</span>
+          <span className="muted small">
+            Hola, {profile?.nombre || "Clarisa"}
+          </span>
           <button className="btn-outline btn-sm" onClick={signOut}>
             Salir
           </button>
@@ -118,6 +126,7 @@ export function PedidosRecibidos() {
       </header>
 
       <main className="page-content">
+        <BackButton label="Volver al panel" to="/panel" />
         <h1 className="page-title">Pedidos recibidos</h1>
         <p className="page-subtitle">
           Pedidos enviados por las vendedoras, del más nuevo al más viejo.
@@ -136,7 +145,7 @@ export function PedidosRecibidos() {
             {pendientes.map((pedido) => {
               const total = pedido.pedido_items.reduce(
                 (acc, i) => acc + Number(i.precio) * i.cantidad,
-                0
+                0,
               );
               const estaEditando = editando?.id === pedido.id;
               return (
@@ -173,12 +182,17 @@ export function PedidosRecibidos() {
                   {estaEditando ? (
                     <div className="pedido-edicion">
                       <div className="form-field">
-                        <label htmlFor={`vendedora-${pedido.id}`}>Vendedora</label>
+                        <label htmlFor={`vendedora-${pedido.id}`}>
+                          Vendedora
+                        </label>
                         <input
                           id={`vendedora-${pedido.id}`}
                           value={editando.vendedora}
                           onChange={(e) =>
-                            setEditando({ ...editando, vendedora: e.target.value })
+                            setEditando({
+                              ...editando,
+                              vendedora: e.target.value,
+                            })
                           }
                         />
                       </div>
@@ -272,7 +286,7 @@ export function PedidosRecibidos() {
               {entregados.map((pedido) => {
                 const total = pedido.pedido_items.reduce(
                   (acc, i) => acc + Number(i.precio) * i.cantidad,
-                  0
+                  0,
                 );
                 return (
                   <li key={pedido.id} className="card pedido-card entregado">
@@ -303,6 +317,7 @@ export function PedidosRecibidos() {
           )}
         </section>
       </main>
+      <Footer />
     </div>
   );
 }

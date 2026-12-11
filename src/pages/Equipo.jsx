@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useRol } from "../hooks/useRol";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
+import { BackButton } from "../components/BackButton";
+import { Footer } from "../components/Footer";
 
 export function Equipo() {
   const rol = useRol("admin");
@@ -57,6 +59,7 @@ export function Equipo() {
         </div>
       </header>
       <main className="page-content">
+        <BackButton label="Volver al panel" to="/panel" />
         <h1 className="page-title">Equipo</h1>
         <p className="page-subtitle">Cargá a tus vendedoras para que puedan hacer pedidos.</p>
 
@@ -96,6 +99,7 @@ export function Equipo() {
           </section>
         </div>
       </main>
+       <Footer />
     </div>
   );
 }

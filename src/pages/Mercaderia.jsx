@@ -9,6 +9,8 @@ import {
 } from "../lib/productos";
 import { agruparPorCategoria } from "../lib/categorias";
 import { ProductImage } from "../components/ProductImage";
+import { BackButton } from "../components/BackButton";
+import { Footer } from "../components/Footer";
 
 const vacio = {
   id: null,
@@ -91,7 +93,10 @@ export function Mercaderia() {
       await cargar();
     } catch (err) {
       console.error(err);
-      setMensaje({ tipo: "error", texto: err.message || "No se pudo guardar." });
+      setMensaje({
+        tipo: "error",
+        texto: err.message || "No se pudo guardar.",
+      });
     } finally {
       setGuardando(false);
     }
@@ -100,7 +105,10 @@ export function Mercaderia() {
   async function eliminar(p) {
     if (!confirm(`¿Borrar "${p.nombre}"?`)) return;
     try {
-      const { error } = await supabase.from("productos").delete().eq("id", p.id);
+      const { error } = await supabase
+        .from("productos")
+        .delete()
+        .eq("id", p.id);
       if (error) throw error;
       await borrarImagen(p.imagen_url);
       setMensaje({ tipo: "ok", texto: "Producto eliminado." });
@@ -140,6 +148,7 @@ export function Mercaderia() {
         </div>
       </header>
       <main className="page-content">
+        <BackButton label="Volver al panel" to="/panel" />
         <h1 className="page-title">Mercadería</h1>
         <p className="page-subtitle">
           Cargá productos nuevos o editá los que ya están en el listado.
@@ -147,7 +156,9 @@ export function Mercaderia() {
 
         <div className="mercaderia-grid">
           <section ref={formRef} className="card form-card">
-            <h2 className="card-title">{form.id ? "Editar producto" : "Nuevo producto"}</h2>
+            <h2 className="card-title">
+              {form.id ? "Editar producto" : "Nuevo producto"}
+            </h2>
             <form className="stack" onSubmit={guardar}>
               <div className="form-field">
                 <label htmlFor="nombre">Nombre</label>
@@ -165,11 +176,15 @@ export function Mercaderia() {
                   id="categoria"
                   list="categorias-mercaderia"
                   value={form.categoria}
-                  onChange={(e) => setForm({ ...form, categoria: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, categoria: e.target.value })
+                  }
                   placeholder="Sábanas"
                 />
                 <datalist id="categorias-mercaderia">
-                  {[...grupos.keys()].map((c) => <option key={c} value={c} />)}
+                  {[...grupos.keys()].map((c) => (
+                    <option key={c} value={c} />
+                  ))}
                 </datalist>
               </div>
 
@@ -189,7 +204,9 @@ export function Mercaderia() {
                   id="descripcion"
                   rows={3}
                   value={form.descripcion}
-                  onChange={(e) => setForm({ ...form, descripcion: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, descripcion: e.target.value })
+                  }
                   placeholder="Algodón 180 hilos, color natural"
                 />
               </div>
@@ -202,7 +219,9 @@ export function Mercaderia() {
                     type="number"
                     min="0"
                     value={form.stock}
-                    onChange={(e) => setForm({ ...form, stock: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, stock: e.target.value })
+                    }
                   />
                 </div>
                 <div className="form-field">
@@ -213,7 +232,9 @@ export function Mercaderia() {
                     min="0"
                     step="0.01"
                     value={form.precio}
-                    onChange={(e) => setForm({ ...form, precio: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, precio: e.target.value })
+                    }
                   />
                 </div>
               </div>
@@ -236,12 +257,22 @@ export function Mercaderia() {
               </div>
 
               {mensaje ? (
-                <p className={`form-msg form-msg-${mensaje.tipo}`}>{mensaje.texto}</p>
+                <p className={`form-msg form-msg-${mensaje.tipo}`}>
+                  {mensaje.texto}
+                </p>
               ) : null}
 
               <div className="form-actions">
-                <button type="submit" className="btn-primary" disabled={guardando}>
-                  {guardando ? "Guardando…" : form.id ? "Guardar cambios" : "Agregar producto"}
+                <button
+                  type="submit"
+                  className="btn-primary"
+                  disabled={guardando}
+                >
+                  {guardando
+                    ? "Guardando…"
+                    : form.id
+                      ? "Guardar cambios"
+                      : "Agregar producto"}
                 </button>
                 {form.id ? (
                   <button
@@ -272,9 +303,7 @@ export function Mercaderia() {
               <div className="stack">
                 <h2 className="section-title">
                   Categorías{" "}
-                  <span className="muted">
-                    ({productos.length} productos)
-                  </span>
+                  <span className="muted">({productos.length} productos)</span>
                 </h2>
                 {[...grupos.entries()].map(([categoria, articulos]) => (
                   <details key={categoria} className="category-group" open>
@@ -329,6 +358,7 @@ export function Mercaderia() {
           </section>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

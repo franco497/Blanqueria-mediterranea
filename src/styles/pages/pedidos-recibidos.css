@@ -1,18 +1,6 @@
 /* src/styles/pages/pedidos.css
    Pedidos recibidos: fondo pastel, logo de agua, título pastel y detalles premium */
 
-:root {
-  --pastel-mint: #cfe3e1;
-  --pastel-mint-soft: #e9f3f2;
-  --pastel-mint-deep: #8fbab6;
-  --pastel-teal-text: #5f8f8a;
-  --pastel-ink: #2b2f33;
-  --pastel-muted: #7a8588;
-  --pastel-border: #d9e6e4;
-  --pastel-rose: #d99a9a;
-  --pastel-bg: linear-gradient(160deg, #eef6f5 0%, #e3efed 45%, #d5e7e4 100%);
-}
-
 /* ---------- Fondo pastel (solo en páginas de pedidos) ---------- */
 html:has(.app-layout) {
   background: #e3efed;

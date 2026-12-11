@@ -1,5 +1,8 @@
 .form-field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 0.45rem;
+}
+.form-field:focus-within label {
+  color: var(--pastel-ink);
 }

@@ -1,8 +1,11 @@
 .app-layout {
   min-height: 100vh;
-  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  background: transparent; /* el fondo lo pone cada página con body:has(...) */
 }
 .page-content {
+  flex: 1;
   max-width: 1120px;
   margin: 0 auto;
   padding: var(--space-8) var(--space-6);
@@ -11,7 +14,7 @@
   font-size: 0.65rem;
   text-transform: uppercase;
   letter-spacing: 0.3em;
-  color: var(--color-muted);
+  color: var(--pastel-muted);
 }
 .page-title {
   font-size: 1.875rem;
@@ -20,7 +23,7 @@
 }
 .page-subtitle {
   font-size: 0.875rem;
-  color: var(--color-muted);
+  color: var(--pastel-muted);
   margin-top: var(--space-1);
   margin-bottom: var(--space-8);
 }
