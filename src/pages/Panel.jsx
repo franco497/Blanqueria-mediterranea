@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { Footer } from "../components/Footer";
 
 const opciones = [
   { to: "/mercaderia", titulo: "Mercadería", detalle: "Cargá, modificá y borrá productos." },
@@ -35,6 +36,7 @@ export function Panel() {
           ))}
         </div>
       </main>
+       <Footer />
     </div>
   );
 }

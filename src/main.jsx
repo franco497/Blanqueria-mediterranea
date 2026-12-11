@@ -19,6 +19,7 @@ import "./styles/molecules/login-form.css";
 // Organisms
 import "./styles/organisms/login-hero.css";
 import "./styles/organisms/navbar.css";
+import "./styles/organisms/footer.css"; 
 
 // Templates
 import "./styles/templates/auth-layout.css";

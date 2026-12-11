@@ -3,6 +3,7 @@ import { useRol } from "../hooks/useRol";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
 import { BackButton } from "../components/BackButton";
+import { Footer } from "../components/Footer";
 
 export function Equipo() {
   const rol = useRol("admin");
@@ -98,6 +99,7 @@ export function Equipo() {
           </section>
         </div>
       </main>
+       <Footer />
     </div>
   );
 }
