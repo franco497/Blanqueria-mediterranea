@@ -7,14 +7,32 @@ textarea,
 select {
   width: 100%;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  font-size: 0.875rem;
-  background: var(--color-white);
-  transition: border-color 0.15s;
-}
-input:focus, textarea:focus, select:focus {
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: 0.95rem;
+  color: var(--pastel-ink);
+  background: var(--pastel-mint-soft);
   outline: none;
-  border-color: var(--color-primary);
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
-textarea { resize: vertical; min-height: 60px; }
+input::placeholder,
+textarea::placeholder {
+  color: #a7b4b6;
+}
+input:hover,
+textarea:hover,
+select:hover {
+  border-color: var(--pastel-border);
+}
+input:focus,
+textarea:focus,
+select:focus {
+  background: var(--pastel-white);
+  border-color: var(--pastel-mint-deep);
+  box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.25);
+}
+textarea {
+  resize: vertical;
+  min-height: 60px;
+  border-radius: 20px;
+}

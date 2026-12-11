@@ -1,5 +1,10 @@
 label {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-fg);
+  display: block;
+  padding-left: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pastel-teal-text);
+  transition: color 0.2s ease;
 }

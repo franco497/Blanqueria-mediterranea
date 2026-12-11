@@ -1,28 +1,16 @@
-/* src/styles/pages/login.css
-   Paleta pastel inspirada en el logo "Mediterránea" */
+/* src/styles/pages/login.css */
 
 .login-layout {
-  /* Paleta del login (podés mover estas variables a tu :root si querés) */
-  --login-mint: #cfe3e1;
-  --login-mint-soft: #e9f3f2;
-  --login-mint-deep: #8fbab6;
-  --login-ink: #2b2f33;
-  --login-muted: #7a8588;
-  --login-bg: #fbfcfb;
-  --login-border: #d9e6e4;
-  --login-danger: #d98a8a;
-
   display: grid;
   min-height: 100vh;
-  background: var(--login-bg);
-  color: var(--login-ink);
+  background: var(--pastel-bg);
+  color: var(--pastel-ink);
 }
-
 @media (min-width: 1024px) {
   .login-layout { grid-template-columns: 1fr 1fr; }
 }
 
-/* ---------- Hero con la imagen ---------- */
+/* Hero */
 .login-hero {
   display: none;
   position: relative;
@@ -32,8 +20,6 @@
   background-position: center;
   background-size: contain;
 }
-
-/* Borde suave y degradé pastel del lado del formulario */
 .login-hero::after {
   content: "";
   position: absolute;
@@ -41,38 +27,33 @@
   right: 0;
   bottom: 0;
   width: 90px;
-  background: linear-gradient(to right, transparent, var(--login-mint-soft));
+  background: linear-gradient(to right, transparent, var(--pastel-mint-soft));
   pointer-events: none;
 }
-
 @media (min-width: 1024px) {
   .login-hero { display: block; }
 }
 
-/* ---------- Formulario ---------- */
+/* Formulario */
 .login-form-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-8, 2rem) var(--space-6, 1.5rem);
+  padding: var(--space-8) var(--space-6);
   background:
-    radial-gradient(circle at 85% 10%, var(--login-mint-soft) 0%, transparent 45%),
-    radial-gradient(circle at 10% 95%, var(--login-mint-soft) 0%, transparent 40%),
-    var(--login-bg);
+    radial-gradient(circle at 85% 10%, var(--pastel-mint-soft) 0%, transparent 45%),
+    radial-gradient(circle at 10% 95%, var(--pastel-mint-soft) 0%, transparent 40%),
+    var(--pastel-bg-solid);
 }
-
 .login-form-container {
   width: 100%;
   max-width: 400px;
   padding: 2.5rem 2rem;
-  background: #ffffff;
-  border: 1px solid var(--login-border);
+  background: var(--pastel-white);
+  border: 1px solid var(--pastel-border);
   border-radius: 28px;
-  box-shadow:
-    0 2px 6px rgba(143, 186, 182, 0.12),
-    0 24px 60px -20px rgba(143, 186, 182, 0.35);
+  box-shadow: var(--shadow-pastel);
 }
-
 .login-brand-small {
   display: inline-block;
   padding: 0.35rem 0.9rem;
@@ -80,135 +61,46 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.3em;
-  color: #5f8f8a;
-  background: var(--login-mint-soft);
-  border-radius: 999px;
+  color: var(--pastel-teal-text);
+  background: var(--pastel-mint-soft);
+  border-radius: var(--radius-pill);
 }
-
 .login-brand-title {
   font-size: 2.5rem;
   font-weight: 600;
   line-height: 1.1;
-  margin-top: var(--space-3, 0.75rem);
-  color: var(--login-ink);
+  margin-top: var(--space-3);
+  color: var(--pastel-ink);
   letter-spacing: -0.01em;
 }
-
 .login-subtitle {
   font-size: 0.9rem;
   line-height: 1.5;
-  color: var(--login-muted);
-  margin-top: var(--space-3, 0.75rem);
+  color: var(--pastel-muted);
+  margin-top: var(--space-3);
 }
-
 .login-form {
-  margin-top: var(--space-8, 2rem);
+  margin-top: var(--space-8);
   display: flex;
   flex-direction: column;
-  gap: var(--space-5, 1.25rem);
+  gap: var(--space-5);
 }
 
-/* ---------- Campos y labels ---------- */
-.form-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-
-.form-field label {
-  padding-left: 0.4rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #5f8f8a;
-  transition: color 0.2s ease;
-}
-
-.form-field:focus-within label {
-  color: var(--login-ink);
-}
-
-.form-field input {
-  height: 48px;
-  padding: 0 1.25rem;
-  font-size: 0.95rem;
-  color: var(--login-ink);
-  background: var(--login-mint-soft);
-  border: 1.5px solid transparent;
-  border-radius: 999px;
-  outline: none;
-  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.form-field input::placeholder {
-  color: #a7b4b6;
-}
-
-.form-field input:hover {
-  border-color: var(--login-border);
-}
-
-.form-field input:focus {
-  background: #ffffff;
-  border-color: var(--login-mint-deep);
-  box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.25);
-}
-
-/* ---------- Error ---------- */
+/* Error */
 .form-error {
   padding: 0.65rem 1rem;
   font-size: 0.85rem;
   color: #a85555;
-  background: #fbeeee;
-  border: 1px solid #f1d3d3;
-  border-radius: 999px;
+  background: var(--pastel-danger-soft);
+  border: 1px solid var(--pastel-danger-border);
+  border-radius: var(--radius-pill);
   text-align: center;
 }
 
-/* ---------- Botón (puntas redondeadas) ---------- */
-.btn-primary {
-  height: 50px;
-  margin-top: var(--space-2, 0.5rem);
-  padding: 0 2rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: #ffffff;
-  background: linear-gradient(135deg, #9fc7c3 0%, #7fb0ab 100%);
-  border: none;
-  border-radius: 999px;
-  cursor: pointer;
-  box-shadow: 0 10px 24px -10px rgba(95, 143, 138, 0.7);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
-}
-
-.btn-primary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  filter: brightness(1.04);
-  box-shadow: 0 16px 30px -12px rgba(95, 143, 138, 0.8);
-}
-
-.btn-primary:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: 0 6px 14px -8px rgba(95, 143, 138, 0.8);
-}
-
-.btn-primary:focus-visible {
-  outline: 3px solid rgba(143, 186, 182, 0.5);
-  outline-offset: 3px;
-}
-
-.btn-primary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  box-shadow: none;
-}
-
-/* ---------- Nota al pie ---------- */
+/* Nota */
 .login-note {
-  margin-top: var(--space-6, 1.5rem);
+  margin-top: var(--space-6);
   font-size: 0.75rem;
-  color: var(--login-muted);
+  color: var(--pastel-muted);
   text-align: center;
 }
