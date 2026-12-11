@@ -3,6 +3,7 @@ import { useRol } from "../hooks/useRol";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
 import { formatearPrecio } from "../lib/productos";
+import { BackButton } from "../components/BackButton";
 
 const ESTADOS = ["pendiente", "preparado", "entregado"];
 
@@ -118,6 +119,7 @@ export function PedidosRecibidos() {
       </header>
 
       <main className="page-content">
+        <BackButton label="Volver al panel" to="/panel" />
         <h1 className="page-title">Pedidos recibidos</h1>
         <p className="page-subtitle">
           Pedidos enviados por las vendedoras, del más nuevo al más viejo.

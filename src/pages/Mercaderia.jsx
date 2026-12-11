@@ -9,6 +9,7 @@ import {
 } from "../lib/productos";
 import { agruparPorCategoria } from "../lib/categorias";
 import { ProductImage } from "../components/ProductImage";
+import { BackButton } from "../components/BackButton";
 
 const vacio = {
   id: null,
@@ -140,6 +141,7 @@ export function Mercaderia() {
         </div>
       </header>
       <main className="page-content">
+        <BackButton label="Volver al panel" to="/panel" />
         <h1 className="page-title">Mercadería</h1>
         <p className="page-subtitle">
           Cargá productos nuevos o editá los que ya están en el listado.
