@@ -254,3 +254,25 @@ body:has(.pedidos-grid) .page-subtitle {
     width: 100%;
   }
 }
+
+/* ---------- Paginador ---------- */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--pastel-border);
+}
+.pagination-info {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--pastel-teal-text);
+  min-width: 100px;
+  text-align: center;
+}
+.pagination .btn-outline:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
