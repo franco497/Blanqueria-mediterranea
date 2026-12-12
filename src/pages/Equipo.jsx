@@ -59,7 +59,7 @@ export function Equipo() {
         </div>
       </header>
       <main className="page-content">
-        <BackButton label="Volver al panel" to="/panel" />
+        <BackButton label="Volver" to="/panel" />
         <h1 className="page-title">Equipo</h1>
         <p className="page-subtitle">Cargá a tus vendedoras para que puedan hacer pedidos.</p>
 

@@ -21,9 +21,7 @@ export function Panel() {
         <button className="btn-outline" onClick={signOut}>Salir</button>
       </header>
       <main className="page-content">
-        <p className="page-kicker">Panel</p>
         <h1 className="page-title">Hola, {profile?.nombre || "Clarisa"}</h1>
-        <p className="page-subtitle">¿Qué querés hacer hoy?</p>
         <div className="card-grid">
           {opciones.map((o) => (
             <Link key={o.to} to={o.to} className="card-link">

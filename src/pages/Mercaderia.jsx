@@ -148,7 +148,7 @@ export function Mercaderia() {
         </div>
       </header>
       <main className="page-content">
-        <BackButton label="Volver al panel" to="/panel" />
+        <BackButton label="Volver" to="/panel" />
         <h1 className="page-title">Mercadería</h1>
         <p className="page-subtitle">
           Cargá productos nuevos o editá los que ya están en el listado.

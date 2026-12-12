@@ -126,7 +126,7 @@ export function PedidosRecibidos() {
       </header>
 
       <main className="page-content">
-        <BackButton label="Volver al panel" to="/panel" />
+        <BackButton label="Volver" to="/panel" />
         <h1 className="page-title">Pedidos recibidos</h1>
         <p className="page-subtitle">
           Pedidos enviados por las vendedoras, del más nuevo al más viejo.
