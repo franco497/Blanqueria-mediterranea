@@ -26,3 +26,92 @@
   font-weight: 600;
   color: var(--pastel-ink);
 }
+
+/* ---------- Filtro de categorías (desplegable) ---------- */
+.category-filter {
+  position: relative;
+  width: 280px;
+  margin-bottom: var(--space-6);
+}
+
+.category-filter-trigger {
+  width: 100%;
+  height: 42px;
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--pastel-teal-text);
+  background: var(--pastel-mint-soft);
+  border: 1.5px solid var(--pastel-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.category-filter-trigger:hover {
+  background: var(--pastel-mint);
+  border-color: var(--pastel-mint-deep);
+}
+.category-filter-trigger.abierto {
+  background: var(--pastel-white);
+  border-color: var(--pastel-mint-deep);
+  box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.25);
+}
+.category-filter-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.category-filter-chevron {
+  display: inline-block;
+  font-size: 0.75rem;
+  transition: transform 0.2s ease;
+}
+.category-filter-chevron.abierto {
+  transform: rotate(180deg);
+}
+
+.category-filter-menu {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  width: 100%;
+  z-index: 20;
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.4rem;
+  list-style: none;
+  background: var(--pastel-white);
+  border: 1px solid var(--pastel-border);
+  border-radius: 20px;
+  box-shadow:
+    0 2px 6px rgba(143, 186, 182, 0.12),
+    0 20px 48px -24px rgba(143, 186, 182, 0.4);
+}
+
+.category-filter-option {
+  width: 100%;
+  text-align: left;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--pastel-ink);
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.category-filter-option:hover {
+  background: var(--pastel-mint-soft);
+  color: #3f6661;
+}
+.category-filter-option.activo {
+  background: var(--pastel-mint);
+  color: #3f6661;
+  font-weight: 600;
+}
