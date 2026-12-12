@@ -4,8 +4,8 @@ import { useRol } from "../hooks/useRol";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
 import { listarProductos, formatearPrecio } from "../lib/productos";
-import { agruparPorCategoria } from "../lib/categorias";
 import { ProductImage } from "../components/ProductImage";
+import { Footer } from "../components/Footer";
 
 const WHATSAPP_NUMERO = "5493465506227"; // ajustá si cambia
 
@@ -19,8 +19,9 @@ export function Pedidos() {
   const [cantidades, setCantidades] = useState({});
   const [nota, setNota] = useState("");
   const [enviando, setEnviando] = useState(false);
-  const [mensaje, setMensaje] = useState(null); // {tipo, texto}
+  const [mensaje, setMensaje] = useState(null);
   const [avisoWhatsapp, setAvisoWhatsapp] = useState(null);
+  const [categoriaFiltro, setCategoriaFiltro] = useState("todas");
 
   useEffect(() => {
     if (rol !== "ventas") return;
@@ -38,20 +39,32 @@ export function Pedidos() {
     })();
   }, [rol]);
 
-  const grupos = useMemo(() => agruparPorCategoria(productos), [productos]);
+  // Categorías únicas ordenadas alfabéticamente
+  const categorias = useMemo(() => {
+    const set = new Set(productos.map((p) => p.categoria || "Sin categoría"));
+    return [...set].sort();
+  }, [productos]);
+
+  // Productos filtrados por categoría seleccionada
+  const productosFiltrados = useMemo(() => {
+    if (categoriaFiltro === "todas") return productos;
+    return productos.filter(
+      (p) => (p.categoria || "Sin categoría") === categoriaFiltro,
+    );
+  }, [productos, categoriaFiltro]);
 
   const seleccionados = useMemo(
     () => productos.filter((p) => (cantidades[p.id] ?? 0) > 0),
-    [productos, cantidades]
+    [productos, cantidades],
   );
 
   const total = useMemo(
     () =>
       seleccionados.reduce(
         (acc, p) => acc + Number(p.precio) * (cantidades[p.id] ?? 0),
-        0
+        0,
       ),
-    [seleccionados, cantidades]
+    [seleccionados, cantidades],
   );
 
   function cambiar(id, delta) {
@@ -92,7 +105,7 @@ export function Pedidos() {
 
       // Armar texto para WhatsApp
       const lineas = seleccionados.map(
-        (p) => `• ${cantidades[p.id]} × ${p.nombre}`
+        (p) => `• ${cantidades[p.id]} × ${p.nombre}`,
       );
       const texto = [
         `Nuevo pedido de ${profile?.nombre || "Vendedora"} — Blanquería Mediterránea`,
@@ -104,7 +117,7 @@ export function Pedidos() {
         .join("\n");
 
       setAvisoWhatsapp(
-        `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(texto)}`
+        `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(texto)}`,
       );
       setMensaje({ tipo: "ok", texto: "Pedido enviado correctamente." });
       setCantidades({});
@@ -134,7 +147,9 @@ export function Pedidos() {
           <h2 className="brand-title">Mediterránea</h2>
         </div>
         <div className="header-actions">
-          <span className="muted small">Hola, {profile?.nombre || "Vendedora"}</span>
+          <span className="muted small">
+            Hola, {profile?.nombre || "Vendedora"}
+          </span>
           <button
             className="btn-outline btn-sm"
             onClick={async () => {
@@ -155,72 +170,78 @@ export function Pedidos() {
 
         <div className="pedidos-grid">
           <section>
+            {/* Filtro por categoría */}
+            <div className="filtro-categoria">
+              <label htmlFor="categoria-filtro">Filtrar por categoría</label>
+              <select
+                id="categoria-filtro"
+                value={categoriaFiltro}
+                onChange={(e) => setCategoriaFiltro(e.target.value)}
+              >
+                <option value="todas">Todas las categorías</option>
+                {categorias.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             {isLoading ? (
               <p className="muted">Cargando catálogo…</p>
-            ) : productos.length === 0 ? (
-              <p className="muted">Todavía no hay mercadería cargada.</p>
+            ) : productosFiltrados.length === 0 ? (
+              <p className="muted">No hay productos en esta categoría.</p>
             ) : (
-              <div className="stack">
-                {[...grupos.entries()].map(([categoria, articulos]) => (
-                  <details key={categoria} className="category-group" open>
-                    <summary className="category-summary">
-                      {categoria}{" "}
-                      <span className="muted">({articulos.length})</span>
-                    </summary>
-                    <ul className="product-grid">
-                      {articulos.map((p) => {
-                        const cant = cantidades[p.id] ?? 0;
-                        const sinStock = p.stock <= 0;
-                        return (
-                          <li key={p.id} className="card product-card">
-                            <ProductImage
-                              path={p.imagen_url}
-                              alt={p.nombre}
-                              className="product-card-image"
-                            />
-                            <div className="product-card-body">
-                              <div className="product-card-head">
-                                <h3 className="product-name">{p.nombre}</h3>
-                                <span className="product-price">
-                                  {formatearPrecio(Number(p.precio))}
-                                </span>
-                              </div>
-                              {p.descripcion ? (
-                                <p className="muted small">{p.descripcion}</p>
-                              ) : null}
-                              <p className="muted small">
-                                Stock disponible: {p.stock}
-                              </p>
-                              <div className="qty-control">
-                                <button
-                                  type="button"
-                                  className="btn-secondary btn-sm"
-                                  onClick={() => cambiar(p.id, -1)}
-                                  disabled={cant <= 0}
-                                >
-                                  −
-                                </button>
-                                <span className="qty-value">{cant}</span>
-                                <button
-                                  type="button"
-                                  className="btn-secondary btn-sm"
-                                  onClick={() => cambiar(p.id, 1)}
-                                  disabled={sinStock || cant >= p.stock}
-                                >
-                                  +
-                                </button>
-                              </div>
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </details>
-                ))}
-              </div>
+              <ul className="product-grid">
+                {productosFiltrados.map((p) => {
+                  const cant = cantidades[p.id] ?? 0;
+                  const sinStock = p.stock <= 0;
+                  return (
+                    <li key={p.id} className="card product-card">
+                      <ProductImage
+                        path={p.imagen_url}
+                        alt={p.nombre}
+                        className="product-card-image"
+                      />
+                      <div className="product-card-body">
+                        <div className="product-card-head">
+                          <h3 className="product-name">{p.nombre}</h3>
+                          <span className="product-price">
+                            {formatearPrecio(Number(p.precio))}
+                          </span>
+                        </div>
+                        {p.descripcion ? (
+                          <p className="muted small">{p.descripcion}</p>
+                        ) : null}
+                        <p className="muted small">
+                          Stock disponible: {p.stock}
+                        </p>
+                        <div className="qty-control">
+                          <button
+                            type="button"
+                            className="btn-secondary btn-sm"
+                            onClick={() => cambiar(p.id, -1)}
+                            disabled={cant <= 0}
+                          >
+                            −
+                          </button>
+                          <span className="qty-value">{cant}</span>
+                          <button
+                            type="button"
+                            className="btn-secondary btn-sm"
+                            onClick={() => cambiar(p.id, 1)}
+                            disabled={sinStock || cant >= p.stock}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
           </section>
-
           <aside className="card cart-card">
             <h2 className="card-title">Tu pedido</h2>
 
@@ -234,7 +255,9 @@ export function Pedidos() {
                       {cantidades[p.id]} × {p.nombre}
                     </span>
                     <span className="muted">
-                      {formatearPrecio(Number(p.precio) * (cantidades[p.id] ?? 0))}
+                      {formatearPrecio(
+                        Number(p.precio) * (cantidades[p.id] ?? 0),
+                      )}
                     </span>
                   </li>
                 ))}
@@ -258,7 +281,9 @@ export function Pedidos() {
             </div>
 
             {mensaje ? (
-              <p className={`form-msg form-msg-${mensaje.tipo}`}>{mensaje.texto}</p>
+              <p className={`form-msg form-msg-${mensaje.tipo}`}>
+                {mensaje.texto}
+              </p>
             ) : null}
 
             <div className="cart-actions">
@@ -296,6 +321,7 @@ export function Pedidos() {
           </aside>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }
