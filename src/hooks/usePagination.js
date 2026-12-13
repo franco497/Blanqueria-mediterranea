@@ -20,7 +20,7 @@ export function usePagination(items, perPage = 5) {
     const next = Math.min(Math.max(1, page), totalPages);
     setCurrentPage(next);
     // scroll al inicio de la lista
-    const el = document.querySelector(".pedidos-grid section");
+    const el = document.querySelector(".pedidos-grid section, .mercaderia-grid section");
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
