@@ -11,6 +11,7 @@ import "./styles/base/global.css";
 import "./styles/atoms/button.css";
 import "./styles/atoms/input.css";
 import "./styles/atoms/label.css";
+import "./styles/atoms/card.css";
 
 // Molecules
 import "./styles/molecules/form-field.css";

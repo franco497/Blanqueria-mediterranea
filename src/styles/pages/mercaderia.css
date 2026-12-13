@@ -36,37 +36,33 @@ body:has(.mercaderia-grid) h1.page-title {
 body:has(.mercaderia-grid) .page-subtitle { color: var(--pastel-muted); }
 
 /* Layout */
-.mercaderia-grid {
+body:has(.mercaderia-grid) .mercaderia-grid {
   display: grid;
   gap: var(--space-8);
   margin-top: var(--space-8);
 }
 @media (min-width: 1024px) {
-  .mercaderia-grid { grid-template-columns: 360px 1fr; }
+  body:has(.mercaderia-grid) .mercaderia-grid { grid-template-columns: 360px 1fr; }
 }
 
-/* Cards */
-.card {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(6px);
-  border: 1px solid var(--pastel-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-pastel);
-  padding: var(--space-6);
+
+body:has(.mercaderia-grid) .form-card {
+  height: fit-content;
+  position: sticky;
+  top: var(--space-4);
 }
-.form-card { height: fit-content; position: sticky; top: var(--space-4); }
 
 /* Formulario */
-.form-card label {
+body:has(.mercaderia-grid) .form-card label {
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--pastel-teal-text);
 }
-.form-card input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
-.form-card select,
-.form-card textarea {
+body:has(.mercaderia-grid) .form-card input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+body:has(.mercaderia-grid) .form-card select,
+body:has(.mercaderia-grid) .form-card textarea {
   background: var(--pastel-mint-soft);
   border: 1.5px solid transparent;
   border-radius: var(--radius-pill);
@@ -74,34 +70,22 @@ body:has(.mercaderia-grid) .page-subtitle { color: var(--pastel-muted); }
   outline: none;
   transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.form-card textarea { border-radius: 20px; }
-.form-card input:focus,
-.form-card select:focus,
-.form-card textarea:focus {
+body:has(.mercaderia-grid) .form-card textarea { border-radius: 20px; }
+body:has(.mercaderia-grid) .form-card input:focus,
+body:has(.mercaderia-grid) .form-card select:focus,
+body:has(.mercaderia-grid) .form-card textarea:focus {
   background: var(--pastel-white);
   border-color: var(--pastel-mint-deep);
   box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.25);
 }
 
-/* Utilidades */
-.stack { display: flex; flex-direction: column; gap: var(--space-4); }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-.form-actions { display: flex; gap: var(--space-2); }
-.form-msg {
-  font-size: 0.875rem;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-pill);
-  text-align: center;
-}
-.form-msg-ok { background: #e6f3ec; color: #3f7a5c; }
-.form-msg-error { background: var(--pastel-danger-soft); color: #a85555; }
-.muted { color: var(--pastel-muted); }
-.small { font-size: 0.75rem; }
-
-/* Títulos y categorías */
-.section-title { font-size: 1.25rem; font-weight: 600; color: var(--pastel-teal-text); }
-.category-group { border-bottom: 1px solid var(--pastel-border); padding-bottom: var(--space-4); }
-.category-summary {
+/* Utilidades específicas de mercadería */
+body:has(.mercaderia-grid) .stack { display: flex; flex-direction: column; gap: var(--space-4); }
+body:has(.mercaderia-grid) .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+body:has(.mercaderia-grid) .form-actions { display: flex; gap: var(--space-2); }
+body:has(.mercaderia-grid) .section-title { font-size: 1.25rem; font-weight: 600; color: var(--pastel-teal-text); }
+body:has(.mercaderia-grid) .category-group { border-bottom: 1px solid var(--pastel-border); padding-bottom: var(--space-4); }
+body:has(.mercaderia-grid) .category-summary {
   cursor: pointer;
   padding: var(--space-3) var(--space-4);
   font-size: 1.125rem;
@@ -112,13 +96,13 @@ body:has(.mercaderia-grid) .page-subtitle { color: var(--pastel-muted); }
   border-radius: var(--radius-pill);
   transition: background 0.2s ease, box-shadow 0.2s ease;
 }
-.category-summary:hover {
+body:has(.mercaderia-grid) .category-summary:hover {
   background: var(--pastel-mint);
   box-shadow: 0 8px 20px -12px rgba(95, 143, 138, 0.7);
 }
 
 /* Productos */
-.product-grid {
+body:has(.mercaderia-grid) .product-grid {
   display: grid;
   gap: var(--space-4);
   list-style: none;
@@ -126,43 +110,44 @@ body:has(.mercaderia-grid) .page-subtitle { color: var(--pastel-muted); }
   margin: var(--space-3) 0 0;
 }
 @media (min-width: 640px) {
-  .product-grid { grid-template-columns: repeat(2, 1fr); }
+  body:has(.mercaderia-grid) .product-grid { grid-template-columns: repeat(2, 1fr); }
 }
-.product-card {
+body:has(.mercaderia-grid) .product-card {
   padding: 0;
   overflow: hidden;
   transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
-.product-card:hover {
+body:has(.mercaderia-grid) .product-card:hover {
   transform: translateY(-4px);
   border-color: var(--pastel-mint-deep);
   box-shadow: var(--shadow-pastel-hover);
 }
-.product-card-image,
-.product-image {
+body:has(.mercaderia-grid) .product-card-image,
+body:has(.mercaderia-grid) .product-image {
   width: 100%;
   height: 160px;
   object-fit: cover;
   display: block;
 }
-.product-image-empty {
+body:has(.mercaderia-grid) .product-image-empty {
   display: flex;
   align-items: center;
   justify-content: center;
   background: linear-gradient(135deg, var(--pastel-mint-soft), var(--pastel-mint));
   color: var(--pastel-teal-text);
   font-size: 0.75rem;
+  height: 160px;
 }
-.image-preview { height: 112px; border-radius: 16px; }
-.product-card-body {
+body:has(.mercaderia-grid) .image-preview { height: 112px; border-radius: 16px; }
+body:has(.mercaderia-grid) .product-card-body {
   padding: var(--space-4);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
-.product-card-head { display: flex; justify-content: space-between; gap: var(--space-2); }
-.product-name { font-weight: 600; word-break: break-word; }
-.product-price {
+body:has(.mercaderia-grid) .product-card-head { display: flex; justify-content: space-between; gap: var(--space-2); }
+body:has(.mercaderia-grid) .product-name { font-weight: 600; word-break: break-word; }
+body:has(.mercaderia-grid) .product-price {
   align-self: flex-start;
   padding: 0.15rem 0.7rem;
   font-size: 0.875rem;
@@ -173,4 +158,4 @@ body:has(.mercaderia-grid) .page-subtitle { color: var(--pastel-muted); }
   border-radius: var(--radius-pill);
   white-space: nowrap;
 }
-.product-card-actions { display: flex; gap: var(--space-2); padding-top: var(--space-2); }
+body:has(.mercaderia-grid) .product-card-actions { display: flex; gap: var(--space-2); padding-top: var(--space-2); }

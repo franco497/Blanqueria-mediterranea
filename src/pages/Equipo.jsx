@@ -54,7 +54,7 @@ export function Equipo() {
       <header className="app-header">
         <div><p className="brand-small">Blanquería</p><h2 className="brand-title">Mediterránea</h2></div>
         <div className="header-actions">
-          <span className="muted small">Hola, {profile?.nombre}</span>
+          {/* <span className="muted small">Hola, {profile?.nombre}</span> */}
           <button className="btn-outline btn-sm" onClick={signOut}>Salir</button>
         </div>
       </header>
