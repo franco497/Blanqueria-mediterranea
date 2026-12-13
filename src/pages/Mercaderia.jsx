@@ -69,7 +69,7 @@ export function Mercaderia() {
   const productosFiltrados = useMemo(() => {
     if (categoriaFiltro === "todas") return productos;
     return productos.filter(
-      (p) => (p.categoria || "Sin categoría") === categoriaFiltro
+      (p) => (p.categoria || "Sin categoría") === categoriaFiltro,
     );
   }, [productos, categoriaFiltro]);
 
@@ -187,15 +187,14 @@ export function Mercaderia() {
             <h2 className="card-title">
               {form.id ? "Editar producto" : "Nuevo producto"}
             </h2>
+            <br />
             <form className="stack" onSubmit={guardar}>
               <div className="form-field">
                 <label htmlFor="nombre">Nombre</label>
                 <input
                   id="nombre"
                   value={form.nombre}
-                  onChange={(e) =>
-                    setForm({ ...form, nombre: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, nombre: e.target.value })}
                   placeholder="Juego de sábanas 2 plazas"
                 />
               </div>
@@ -223,9 +222,7 @@ export function Mercaderia() {
                 <input
                   id="codigo"
                   value={form.codigo}
-                  onChange={(e) =>
-                    setForm({ ...form, codigo: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, codigo: e.target.value })}
                   placeholder="B-00007"
                 />
               </div>
@@ -273,12 +270,31 @@ export function Mercaderia() {
 
               <div className="form-field">
                 <label htmlFor="imagen">Imagen</label>
-                <input
-                  id="imagen"
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => setArchivo(e.target.files?.[0] ?? null)}
-                />
+                <div className="file-input-wrapper">
+                  <input
+                    id="imagen"
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setArchivo(e.target.files?.[0] ?? null)}
+                    className="file-input"
+                  />
+                  <label htmlFor="imagen" className="file-input-label">
+                    {archivo ? archivo.name : "Seleccionar imagen"}
+                  </label>
+                  {archivo ? (
+                    <button
+                      type="button"
+                      className="file-input-clear"
+                      onClick={() => {
+                        setArchivo(null);
+                        document.getElementById("imagen").value = "";
+                      }}
+                      aria-label="Quitar imagen"
+                    >
+                      ✕
+                    </button>
+                  ) : null}
+                </div>
                 {form.imagen_url && !archivo ? (
                   <ProductImage
                     path={form.imagen_url}
@@ -384,9 +400,7 @@ export function Mercaderia() {
                               </p>
                             ) : null}
                             {p.codigo ? (
-                              <p className="muted small">
-                                Código: {p.codigo}
-                              </p>
+                              <p className="muted small">Código: {p.codigo}</p>
                             ) : null}
                             {p.descripcion ? (
                               <p className="muted small">{p.descripcion}</p>

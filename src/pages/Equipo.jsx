@@ -65,9 +65,10 @@ export function Equipo() {
 
         <div className="equipo-grid">
           <section className="card">
-            <h2 className="card-title">Nueva vendedora</h2>
+            <h2 className="card-title">Nuevo vendedor/a</h2>
             <form className="stack" onSubmit={crearVendedora}>
               <div className="form-field">
+                <br />
                 <label>Nombre</label>
                 <input value={nombre} onChange={e => setNombre(e.target.value)} placeholder="María López" required />
               </div>
