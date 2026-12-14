@@ -33,12 +33,17 @@ export function Equipo() {
     setCreando(true);
     setMensaje(null);
     try {
-      const { data, error } = await supabase.functions.invoke("crear-vendedora", {
-        body: { nombre: nombre.trim(), email: email.trim(), password },
-      });
+      const { data, error } = await supabase.functions.invoke(
+        "crear-vendedora",
+        {
+          body: { nombre: nombre.trim(), email: email.trim(), password },
+        },
+      );
       if (error) throw error;
       setMensaje({ tipo: "ok", texto: "Vendedora creada correctamente." });
-      setNombre(""); setEmail(""); setPassword("");
+      setNombre("");
+      setEmail("");
+      setPassword("");
       await cargarVendedoras();
     } catch (err) {
       setMensaje({ tipo: "error", texto: err.message });
@@ -52,34 +57,65 @@ export function Equipo() {
   return (
     <div className="app-layout">
       <header className="app-header">
-        <div><p className="brand-small">Blanquería</p><h2 className="brand-title">Mediterránea</h2></div>
+        <div>
+          <p className="brand-small">Blanquería</p>
+          <h2 className="brand-title">Mediterránea</h2>
+        </div>
         <div className="header-actions">
-          <span className="muted small">Hola, {profile?.nombre}</span>
-          <button className="btn-outline btn-sm" onClick={signOut}>Salir</button>
+          {/* <span className="muted small">Hola, {profile?.nombre}</span> */}
+          <button className="btn-outline btn-sm" onClick={signOut}>
+            Salir
+          </button>
         </div>
       </header>
       <main className="page-content">
         <BackButton label="Volver" to="/panel" />
         <h1 className="page-title">Equipo</h1>
-        <p className="page-subtitle">Cargá a tus vendedoras para que puedan hacer pedidos.</p>
+        <p className="page-subtitle">
+          Cargá a tus vendedoras para que puedan hacer pedidos.
+        </p>
 
         <div className="equipo-grid">
           <section className="card">
-            <h2 className="card-title">Nueva vendedora</h2>
+            <h2 className="card-title">Nuevo vendedor/a</h2>
             <form className="stack" onSubmit={crearVendedora}>
               <div className="form-field">
                 <label>Nombre</label>
-                <input value={nombre} onChange={e => setNombre(e.target.value)} placeholder="María López" required />
+                <input
+                  value={nombre}
+                  onChange={(e) => setNombre(e.target.value)}
+                  placeholder="María López"
+                  autoComplete="name"
+                  required
+                />
               </div>
               <div className="form-field">
                 <label>Email</label>
-                <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="maria@blanqueria.com" required />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="maria@blanqueria.com"
+                  autoComplete="username"
+                  required
+                />
               </div>
               <div className="form-field">
                 <label>Contraseña</label>
-                <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Mínimo 6 caracteres" required />
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Mínimo 6 caracteres"
+                  autoComplete="new-password"
+                  required
+                />
               </div>
-              {mensaje && <p className={`form-msg form-msg-${mensaje.tipo}`}>{mensaje.texto}</p>}
+              {mensaje && (
+                <p className={`form-msg form-msg-${mensaje.tipo}`}>
+                  {mensaje.texto}
+                </p>
+              )}
               <button type="submit" className="btn-primary" disabled={creando}>
                 {creando ? "Creando…" : "Crear vendedora"}
               </button>
@@ -89,7 +125,7 @@ export function Equipo() {
           <section>
             <h2 className="section-title">Vendedoras activas</h2>
             <ul className="equipo-lista">
-              {vendedoras.map(v => (
+              {vendedoras.map((v) => (
                 <li key={v.id} className="card equipo-card">
                   <span className="equipo-nombre">{v.nombre}</span>
                   <span className="muted small">Rol: {v.rol}</span>
@@ -99,7 +135,7 @@ export function Equipo() {
           </section>
         </div>
       </main>
-       <Footer />
+      <Footer />
     </div>
   );
 }

@@ -1,19 +1,13 @@
-/* src/styles/pages/pedidos.css
-   Pedidos recibidos: fondo pastel, logo de agua, título pastel y detalles premium */
+/* src/styles/pages/pedidos-recibidos.css */
 
-/* ---------- Fondo pastel (solo en páginas de pedidos) ---------- */
-html:has(.app-layout) {
-  background: #e3efed;
-}
-
-body:has(.app-layout) {
+/* Fondo pastel + marca de agua */
+html:has(.pedidos-lista) { background: var(--pastel-bg-solid); }
+body:has(.pedidos-lista) {
   min-height: 100vh;
   background: var(--pastel-bg);
   background-attachment: fixed;
 }
-
-/* Logo como marca de agua detrás de toda la página */
-body:has(.app-layout)::before {
+body:has(.pedidos-lista)::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -26,134 +20,97 @@ body:has(.app-layout)::before {
   mix-blend-mode: multiply;
   pointer-events: none;
 }
-
-
-/* Tus contenedores reales: dejan ver el fondo, igual que en Mercadería */
-body:has(.app-layout) #root {
-  position: relative;
-  z-index: 1;
-}
-body:has(.app-layout) .app-layout {
-  background: transparent;
-}
-body:has(.app-layout) .app-header {
+body:has(.pedidos-lista) #root { position: relative; z-index: 1; }
+body:has(.pedidos-lista) .app-layout { background: transparent; }
+body:has(.pedidos-lista) .app-header {
   background: rgba(255, 255, 255, 0.6);
-  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--pastel-border);
 }
-
-/* "Blanquería" (p.brand-small del encabezado) */
-body:has(.app-layout) .app-header .brand-small {
-  color: #8fbab6 !important;
-}
-
-/* "Mediterránea" (h2.brand-title del encabezado) */
-body:has(.app-layout) h2.brand-title {
-  color: #5f8f8a !important;
-}
-
-/* "Pedidos recibidos" */
-body:has(.app-layout) h1.page-title {
-  color: #5f8f8a !important;
+body:has(.pedidos-lista) .app-header .brand-small { color: var(--pastel-mint-deep) !important; }
+body:has(.pedidos-lista) h2.brand-title { color: var(--pastel-teal-text) !important; }
+body:has(.pedidos-lista) h1.page-title {
+  color: var(--pastel-teal-text) !important;
   letter-spacing: -0.02em;
 }
-
-/* Subtítulos de sección (ej: "Entregados") */
-body:has(.app-layout) .section-title,
-body:has(.app-layout) .entregas-section h2 {
+body:has(.pedidos-lista) .page-subtitle { color: var(--pastel-muted); }
+body:has(.pedidos-lista) .section-title {
   font-size: 1.4rem;
   font-weight: 600;
   color: var(--pastel-teal-text);
 }
 
-/* ---------- Lista de pedidos ---------- */
-.pedidos-lista {
+/* Lista de pedidos */
+body:has(.pedidos-lista) .pedidos-lista {
   list-style: none;
   padding: 0;
-  margin: var(--space-6, 1.5rem) 0 0;
+  margin: var(--space-6) 0 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5, 1.25rem);
+  gap: var(--space-5);
 }
 
-/* ---------- Tarjeta de pedido ---------- */
-.pedido-card {
+/* Tarjeta de pedido */
+body:has(.pedidos-lista) .pedido-card {
   position: relative;
   overflow: hidden;
-  padding: var(--space-6, 1.5rem);
+  padding: var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3, 0.75rem);
+  gap: var(--space-3);
   background: rgba(255, 255, 255, 0.88);
-  -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   border: 1px solid var(--pastel-border);
   border-radius: 24px;
-  box-shadow:
-    0 2px 6px rgba(143, 186, 182, 0.12),
-    0 20px 48px -24px rgba(143, 186, 182, 0.4);
+  box-shadow: var(--shadow-pastel);
   transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
-
-/* Franja pastel a la izquierda */
-.pedido-card::before {
+body:has(.pedidos-lista) .pedido-card::before {
   content: "";
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
+  top: 0; bottom: 0; left: 0;
   width: 6px;
   background: linear-gradient(180deg, var(--pastel-mint), var(--pastel-mint-deep));
 }
-
-.pedido-card:hover {
+body:has(.pedidos-lista) .pedido-card:hover {
   transform: translateY(-3px);
   border-color: var(--pastel-mint-deep);
-  box-shadow:
-    0 4px 10px rgba(143, 186, 182, 0.18),
-    0 28px 56px -22px rgba(143, 186, 182, 0.55);
+  box-shadow: var(--shadow-pastel-hover);
 }
-
-/* Pedido entregado: más sereno, tono verde pastel */
-.pedido-card.entregado {
+body:has(.pedidos-lista) .pedido-card.entregado {
   opacity: 0.88;
   background: rgba(233, 243, 242, 0.85);
 }
-.pedido-card.entregado::before {
+body:has(.pedidos-lista) .pedido-card.entregado::before {
   background: linear-gradient(180deg, #cfe6da, #9ccdb4);
 }
 
-/* ---------- Encabezado del pedido ---------- */
-.pedido-head {
+/* Encabezado del pedido */
+body:has(.pedidos-lista) .pedido-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: var(--space-3, 0.75rem);
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
-.pedido-vendedora {
+body:has(.pedidos-lista) .pedido-vendedora {
   font-size: 1.125rem;
   font-weight: 600;
   color: var(--pastel-ink);
 }
-.pedido-acciones {
-  display: flex;
-  gap: var(--space-2, 0.5rem);
-}
+body:has(.pedidos-lista) .pedido-acciones { display: flex; gap: var(--space-2); }
 
-/* ---------- Edición ---------- */
-.pedido-edicion {
+/* Edición */
+body:has(.pedidos-lista) .pedido-edicion {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3, 0.75rem);
-  padding: var(--space-4, 1rem);
+  gap: var(--space-3);
+  padding: var(--space-4);
   border: 1px dashed var(--pastel-mint-deep);
   border-radius: 20px;
   background: var(--pastel-mint-soft);
 }
-
-.pedido-edicion label {
+body:has(.pedidos-lista) .pedido-edicion label {
   display: block;
   padding-left: 0.4rem;
   margin-bottom: 0.3rem;
@@ -163,10 +120,9 @@ body:has(.app-layout) .entregas-section h2 {
   text-transform: uppercase;
   color: var(--pastel-teal-text);
 }
-
-.pedido-edicion input:not([type="checkbox"]):not([type="radio"]),
-.pedido-edicion select,
-.pedido-edicion textarea {
+body:has(.pedidos-lista) .pedido-edicion input:not([type="checkbox"]):not([type="radio"]),
+body:has(.pedidos-lista) .pedido-edicion select,
+body:has(.pedidos-lista) .pedido-edicion textarea {
   width: 100%;
   height: 42px;
   padding: 0 1rem;
@@ -178,20 +134,20 @@ body:has(.app-layout) .entregas-section h2 {
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.pedido-edicion input:focus,
-.pedido-edicion select:focus,
-.pedido-edicion textarea:focus {
+body:has(.pedidos-lista) .pedido-edicion input:focus,
+body:has(.pedidos-lista) .pedido-edicion select:focus,
+body:has(.pedidos-lista) .pedido-edicion textarea:focus {
   border-color: var(--pastel-mint-deep);
   box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.25);
 }
 
-/* ---------- Estados (pastillas) ---------- */
-.pedido-estados {
+/* Estados */
+body:has(.pedidos-lista) .pedido-estados {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2, 0.5rem);
+  gap: var(--space-2);
 }
-.estado-activo {
+body:has(.pedidos-lista) .estado-activo {
   border: none;
   border-radius: 999px;
   font-weight: 600;
@@ -201,39 +157,38 @@ body:has(.app-layout) .entregas-section h2 {
   box-shadow: 0 8px 18px -10px rgba(95, 143, 138, 0.8);
 }
 
-/* ---------- Items ---------- */
-.pedido-items {
+/* Items */
+body:has(.pedidos-lista) .pedido-items {
   list-style: none;
   padding: 0;
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1, 0.25rem);
+  gap: var(--space-1);
   font-size: 0.875rem;
   color: var(--pastel-ink);
 }
-.pedido-item {
+body:has(.pedidos-lista) .pedido-item {
   display: flex;
   justify-content: space-between;
-  gap: var(--space-2, 0.5rem);
+  gap: var(--space-2);
   padding: 0.45rem 0.9rem;
   background: rgba(233, 243, 242, 0.7);
   border-radius: 999px;
 }
 
-/* ---------- Totales ---------- */
-.pedido-total {
+/* Totales */
+body:has(.pedidos-lista) .pedido-total {
   display: flex;
   justify-content: space-between;
   align-items: center;
   border-top: 1px solid var(--pastel-border);
-  padding-top: var(--space-3, 0.75rem);
+  padding-top: var(--space-3);
   font-weight: 600;
   font-size: 1.05rem;
   color: var(--pastel-ink);
 }
-
-.pedido-total-inline {
+body:has(.pedidos-lista) .pedido-total-inline {
   display: inline-block;
   padding: 0.2rem 0.8rem;
   font-weight: 600;
@@ -243,9 +198,9 @@ body:has(.app-layout) .entregas-section h2 {
   border-radius: 999px;
 }
 
-/* ---------- Sección Entregados ---------- */
-.entregas-section {
-  margin-top: var(--space-12, 3rem);
-  padding-top: var(--space-6, 1.5rem);
+/* Sección Entregados */
+body:has(.pedidos-lista) .entregas-section {
+  margin-top: var(--space-12);
+  padding-top: var(--space-6);
   border-top: 1px solid var(--pastel-border);
 }

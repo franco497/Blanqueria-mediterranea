@@ -1,0 +1,8 @@
+/* src/styles/atoms/card.css */
+.card {
+  background: var(--pastel-white);
+  border: 1px solid var(--pastel-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pastel);
+  padding: var(--space-6);
+}

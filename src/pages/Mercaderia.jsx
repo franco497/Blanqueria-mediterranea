@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useMemo } from "react";
 import { useRol } from "../hooks/useRol";
 import { supabase } from "../lib/supabase";
 import {
@@ -11,6 +11,7 @@ import { agruparPorCategoria } from "../lib/categorias";
 import { ProductImage } from "../components/ProductImage";
 import { BackButton } from "../components/BackButton";
 import { Footer } from "../components/Footer";
+import { usePagination } from "../hooks/usePagination";
 
 const vacio = {
   id: null,
@@ -23,6 +24,8 @@ const vacio = {
   imagen_url: null,
 };
 
+const PRODUCTOS_POR_PAGINA = 6;
+
 export function Mercaderia() {
   const rol = useRol("admin");
   const [productos, setProductos] = useState([]);
@@ -31,7 +34,8 @@ export function Mercaderia() {
   const [form, setForm] = useState(vacio);
   const [archivo, setArchivo] = useState(null);
   const [guardando, setGuardando] = useState(false);
-  const [mensaje, setMensaje] = useState(null); // {tipo, texto}
+  const [mensaje, setMensaje] = useState(null);
+  const [categoriaFiltro, setCategoriaFiltro] = useState("todas");
   const formRef = useRef(null);
 
   async function cargar() {
@@ -52,7 +56,31 @@ export function Mercaderia() {
     if (rol === "admin") cargar();
   }, [rol]);
 
+  // Categorías únicas para el datalist y el filtro
+  const categorias = useMemo(() => {
+    const set = new Set(productos.map((p) => p.categoria || "Sin categoría"));
+    return [...set].sort();
+  }, [productos]);
+
+  // Agrupación para el datalist del formulario
   const grupos = agruparPorCategoria(productos);
+
+  // Productos filtrados por categoría
+  const productosFiltrados = useMemo(() => {
+    if (categoriaFiltro === "todas") return productos;
+    return productos.filter(
+      (p) => (p.categoria || "Sin categoría") === categoriaFiltro,
+    );
+  }, [productos, categoriaFiltro]);
+
+  // Paginación sobre los productos filtrados
+  const {
+    currentPage,
+    totalPages,
+    currentItems: productosPaginados,
+    nextPage,
+    prevPage,
+  } = usePagination(productosFiltrados, PRODUCTOS_POR_PAGINA);
 
   async function guardar(e) {
     e.preventDefault();
@@ -159,6 +187,7 @@ export function Mercaderia() {
             <h2 className="card-title">
               {form.id ? "Editar producto" : "Nuevo producto"}
             </h2>
+            <br />
             <form className="stack" onSubmit={guardar}>
               <div className="form-field">
                 <label htmlFor="nombre">Nombre</label>
@@ -241,12 +270,31 @@ export function Mercaderia() {
 
               <div className="form-field">
                 <label htmlFor="imagen">Imagen</label>
-                <input
-                  id="imagen"
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => setArchivo(e.target.files?.[0] ?? null)}
-                />
+                <div className="file-input-wrapper">
+                  <input
+                    id="imagen"
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setArchivo(e.target.files?.[0] ?? null)}
+                    className="file-input"
+                  />
+                  <label htmlFor="imagen" className="file-input-label">
+                    {archivo ? archivo.name : "Seleccionar imagen"}
+                  </label>
+                  {archivo ? (
+                    <button
+                      type="button"
+                      className="file-input-clear"
+                      onClick={() => {
+                        setArchivo(null);
+                        document.getElementById("imagen").value = "";
+                      }}
+                      aria-label="Quitar imagen"
+                    >
+                      ✕
+                    </button>
+                  ) : null}
+                </div>
                 {form.imagen_url && !archivo ? (
                   <ProductImage
                     path={form.imagen_url}
@@ -301,18 +349,38 @@ export function Mercaderia() {
               <p className="muted">Todavía no hay productos cargados.</p>
             ) : (
               <div className="stack">
+                {/* Filtro por categoría */}
+                <div className="filtro-categoria">
+                  <label htmlFor="categoria-filtro">
+                    Filtrar por categoría
+                  </label>
+                  <select
+                    id="categoria-filtro"
+                    value={categoriaFiltro}
+                    onChange={(e) => setCategoriaFiltro(e.target.value)}
+                  >
+                    <option value="todas">Todas las categorías</option>
+                    {categorias.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
                 <h2 className="section-title">
-                  Categorías{" "}
-                  <span className="muted">({productos.length} productos)</span>
+                  Productos{" "}
+                  <span className="muted">
+                    ({productosFiltrados.length} en total)
+                  </span>
                 </h2>
-                {[...grupos.entries()].map(([categoria, articulos]) => (
-                  <details key={categoria} className="category-group" open>
-                    <summary className="category-summary">
-                      {categoria}{" "}
-                      <span className="muted">({articulos.length})</span>
-                    </summary>
+
+                {productosFiltrados.length === 0 ? (
+                  <p className="muted">No hay productos en esta categoría.</p>
+                ) : (
+                  <>
                     <ul className="product-grid">
-                      {articulos.map((p) => (
+                      {productosPaginados.map((p) => (
                         <li key={p.id} className="card product-card">
                           <ProductImage
                             path={p.imagen_url}
@@ -326,6 +394,11 @@ export function Mercaderia() {
                                 {formatearPrecio(Number(p.precio))}
                               </span>
                             </div>
+                            {p.categoria ? (
+                              <p className="muted small">
+                                Categoría: {p.categoria}
+                              </p>
+                            ) : null}
                             {p.codigo ? (
                               <p className="muted small">Código: {p.codigo}</p>
                             ) : null}
@@ -351,8 +424,33 @@ export function Mercaderia() {
                         </li>
                       ))}
                     </ul>
-                  </details>
-                ))}
+
+                    {/* Paginador */}
+                    {totalPages > 1 ? (
+                      <div className="pagination">
+                        <button
+                          type="button"
+                          className="btn-outline btn-sm"
+                          onClick={prevPage}
+                          disabled={currentPage === 1}
+                        >
+                          ← Anterior
+                        </button>
+                        <span className="pagination-info">
+                          Página {currentPage} de {totalPages}
+                        </span>
+                        <button
+                          type="button"
+                          className="btn-outline btn-sm"
+                          onClick={nextPage}
+                          disabled={currentPage === totalPages}
+                        >
+                          Siguiente →
+                        </button>
+                      </div>
+                    ) : null}
+                  </>
+                )}
               </div>
             )}
           </section>

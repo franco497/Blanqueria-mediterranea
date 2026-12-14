@@ -116,9 +116,9 @@ export function PedidosRecibidos() {
           <h2 className="brand-title">Mediterránea</h2>
         </div>
         <div className="header-actions">
-          <span className="muted small">
+          {/*           <span className="muted small">
             Hola, {profile?.nombre || "Clarisa"}
-          </span>
+          </span> */}
           <button className="btn-outline btn-sm" onClick={signOut}>
             Salir
           </button>

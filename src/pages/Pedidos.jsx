@@ -6,8 +6,10 @@ import { supabase } from "../lib/supabase";
 import { listarProductos, formatearPrecio } from "../lib/productos";
 import { ProductImage } from "../components/ProductImage";
 import { Footer } from "../components/Footer";
+import { usePagination } from "../hooks/usePagination";
 
 const WHATSAPP_NUMERO = "5493465506227"; // ajustá si cambia
+const PRODUCTOS_POR_PAGINA = 6; // 2 columnas x 3 filas
 
 export function Pedidos() {
   const rol = useRol("ventas");
@@ -52,6 +54,15 @@ export function Pedidos() {
       (p) => (p.categoria || "Sin categoría") === categoriaFiltro,
     );
   }, [productos, categoriaFiltro]);
+
+  // Paginación sobre los productos filtrados
+  const {
+    currentPage,
+    totalPages,
+    currentItems: productosPaginados,
+    nextPage,
+    prevPage,
+  } = usePagination(productosFiltrados, PRODUCTOS_POR_PAGINA);
 
   const seleccionados = useMemo(
     () => productos.filter((p) => (cantidades[p.id] ?? 0) > 0),
@@ -192,56 +203,84 @@ export function Pedidos() {
             ) : productosFiltrados.length === 0 ? (
               <p className="muted">No hay productos en esta categoría.</p>
             ) : (
-              <ul className="product-grid">
-                {productosFiltrados.map((p) => {
-                  const cant = cantidades[p.id] ?? 0;
-                  const sinStock = p.stock <= 0;
-                  return (
-                    <li key={p.id} className="card product-card">
-                      <ProductImage
-                        path={p.imagen_url}
-                        alt={p.nombre}
-                        className="product-card-image"
-                      />
-                      <div className="product-card-body">
-                        <div className="product-card-head">
-                          <h3 className="product-name">{p.nombre}</h3>
-                          <span className="product-price">
-                            {formatearPrecio(Number(p.precio))}
-                          </span>
+              <>
+                <ul className="product-grid">
+                  {productosPaginados.map((p) => {
+                    const cant = cantidades[p.id] ?? 0;
+                    const sinStock = p.stock <= 0;
+                    return (
+                      <li key={p.id} className="card product-card">
+                        <ProductImage
+                          path={p.imagen_url}
+                          alt={p.nombre}
+                          className="product-card-image"
+                        />
+                        <div className="product-card-body">
+                          <div className="product-card-head">
+                            <h3 className="product-name">{p.nombre}</h3>
+                            <span className="product-price">
+                              {formatearPrecio(Number(p.precio))}
+                            </span>
+                          </div>
+                          {p.descripcion ? (
+                            <p className="muted small">{p.descripcion}</p>
+                          ) : null}
+                          <p className="muted small">
+                            Stock disponible: {p.stock}
+                          </p>
+                          <div className="qty-control">
+                            <button
+                              type="button"
+                              className="btn-secondary btn-sm"
+                              onClick={() => cambiar(p.id, -1)}
+                              disabled={cant <= 0}
+                            >
+                              −
+                            </button>
+                            <span className="qty-value">{cant}</span>
+                            <button
+                              type="button"
+                              className="btn-secondary btn-sm"
+                              onClick={() => cambiar(p.id, 1)}
+                              disabled={sinStock || cant >= p.stock}
+                            >
+                              +
+                            </button>
+                          </div>
                         </div>
-                        {p.descripcion ? (
-                          <p className="muted small">{p.descripcion}</p>
-                        ) : null}
-                        <p className="muted small">
-                          Stock disponible: {p.stock}
-                        </p>
-                        <div className="qty-control">
-                          <button
-                            type="button"
-                            className="btn-secondary btn-sm"
-                            onClick={() => cambiar(p.id, -1)}
-                            disabled={cant <= 0}
-                          >
-                            −
-                          </button>
-                          <span className="qty-value">{cant}</span>
-                          <button
-                            type="button"
-                            className="btn-secondary btn-sm"
-                            onClick={() => cambiar(p.id, 1)}
-                            disabled={sinStock || cant >= p.stock}
-                          >
-                            +
-                          </button>
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {/* Paginador */}
+                {totalPages > 1 ? (
+                  <div className="pagination">
+                    <button
+                      type="button"
+                      className="btn-outline btn-sm"
+                      onClick={prevPage}
+                      disabled={currentPage === 1}
+                    >
+                      ← Anterior
+                    </button>
+                    <span className="pagination-info">
+                      Página {currentPage} de {totalPages}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn-outline btn-sm"
+                      onClick={nextPage}
+                      disabled={currentPage === totalPages}
+                    >
+                      Siguiente →
+                    </button>
+                  </div>
+                ) : null}
+              </>
             )}
           </section>
+
           <aside className="card cart-card">
             <h2 className="card-title">Tu pedido</h2>
 
