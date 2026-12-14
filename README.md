@@ -154,6 +154,8 @@ La vendedora aparece en la lista y puede iniciar sesión
 
 ### 📂 Estructura del Proyecto
 
+```text
+
 /
 ├── src/
 │   ├── assets/          # Imágenes y recursos estáticos
@@ -184,6 +186,8 @@ La vendedora aparece en la lista y puede iniciar sesión
 ├── package.json
 ├── vite.config.js
 └── netlify.toml         # (opcional) configuración de deploy
+
+```
 
 ### 🧪 Entornos
 
