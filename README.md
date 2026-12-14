@@ -10,17 +10,18 @@ Sistema web de gestión para una blanquería, desarrollado con **React + Vite + 
 
 - 🔐 **Autenticación con Supabase Auth** — Login con email y contraseña, con roles diferenciados (`admin` y `ventas`).
 - 📦 **Gestión completa de mercadería** — Crear, editar y eliminar productos, con nombre, categoría, código, descripción, stock, precio y foto.
-- 🖼️ **Subida de imágenes** — Almacenamiento en Supabase Storage con URLs firmadas para mostrar las fotos en el catálogo.
-- 🗂️ **Agrupación por categorías** — Los productos se agrupan automáticamente por categoría con secciones colapsables.
+- 🖼️ **Subida de imágenes** — Almacenamiento en Supabase Storage con URLs firmadas y un input de imagen personalizado con la paleta pastel.
+- 🗂️ **Filtro y paginación** — Filtro por categoría y paginador de 6 productos por página, tanto en mercadería como en el catálogo de pedidos.
 - 🛒 **Catálogo para vendedoras** — Vista de pedidos con selector de cantidades, validación contra stock y carrito lateral con total en tiempo real.
 - 📦 **Descuento atómico de stock** — Función `crear_pedido` en PostgreSQL que descuenta stock dentro de una transacción con `FOR UPDATE`, evitando condiciones de carrera.
 - 📱 **Aviso por WhatsApp** — Al enviar un pedido, se genera un enlace `wa.me` con el resumen para notificar a la administradora.
 - 📋 **Pedidos recibidos** — Panel de admin para ver pedidos, cambiar estado (`pendiente` → `preparado` → `entregado`), editar y borrar.
 - 📜 **Historial de entregas** — Sección separada con los pedidos ya entregados, del más reciente al más viejo.
-- 👥 **Gestión de equipo** — Alta de vendedoras desde el panel de admin mediante una Edge Function que crea usuarios en Supabase Auth con rol `ventas`.
-- 🎨 **Arquitectura CSS escalable** — Organización basada en triángulo invertido y Atomic Design (base → atoms → molecules → organisms → templates → pages → utilities).
+- 👥 **Gestión de equipo** — Alta de vendedoras desde el panel de admin mediante una Edge Function que crea usuarios en Supabase Auth con rol `ventas`, con autocompletado en los inputs.
+- 🎨 **Arquitectura CSS escalable** — Organización basada en triángulo invertido y Atomic Design (base → atoms → molecules → organisms → templates → pages → utilities), con encapsulamiento por página (`body:has(.contenedor)`) para evitar colisiones.
 - 📱 **Mobile First** — Diseño responsive optimizado para móviles, tablets y escritorio.
 - ⚡ **Enrutamiento completo** — Navegación con React Router DOM y rutas protegidas por rol.
+- 🧩 **Componentes reutilizables** — `ProductImage`, `BackButton`, `Footer`, `SelectCustom` (predictivo), `usePagination`.
 
 ---
 
@@ -111,7 +112,11 @@ Se genera un enlace wa.me con el resumen
         ↓
 La vendedora puede notificar a la admin por WhatsApp
 
+```
 
+### 📋 Gestión de pedidos (admin)
+
+```text
 
 Admin inicia sesión con email y contraseña
         ↓
@@ -127,7 +132,11 @@ Puede borrar el pedido (con confirmación)
         ↓
 Los pedidos entregados pasan al "Registro de entregas"
 
+```
 
+### 👥 Alta de vendedoras (admin)
+
+```text
 
 Admin completa el formulario en /equipo (nombre, email, contraseña)
         ↓
@@ -141,22 +150,24 @@ El trigger handle_new_user crea el perfil con rol 'ventas'
         ↓
 La vendedora aparece en la lista y puede iniciar sesión
 
+```
 
+### 📂 Estructura del Proyecto
 
 /
 ├── src/
 │   ├── assets/          # Imágenes y recursos estáticos
-│   ├── components/      # Componentes reutilizables (ProductImage, etc.)
+│   ├── components/      # Componentes reutilizables (ProductImage, BackButton, Footer, SelectCustom)
 │   ├── context/         # AuthContext y AuthContextProvider
-│   ├── hooks/           # useAuth, useRol
+│   ├── hooks/           # useAuth, useRol, usePagination
 │   ├── lib/             # supabase.js, productos.js, categorias.js
 │   ├── pages/           # Login, Panel, Mercaderia, Pedidos, PedidosRecibidos, Equipo, NotFound
 │   ├── routes/          # AppRouter y ProtectedRoute
 │   ├── styles/          # Arquitectura triángulo invertido + Atomic Design
 │   │   ├── base/        # reset, variables, global
-│   │   ├── atoms/       # button, input, label
+│   │   ├── atoms/       # button, input, label, card
 │   │   ├── molecules/   # form-field, login-form
-│   │   ├── organisms/   # login-hero, navbar
+│   │   ├── organisms/   # login-hero, navbar, footer
 │   │   ├── templates/   # auth-layout, app-layout
 │   │   ├── pages/       # login, panel, mercaderia, pedidos, pedidos-recibidos, equipo
 │   │   └── utilities/   # responsive
@@ -168,34 +179,37 @@ La vendedora aparece en la lista y puede iniciar sesión
 │   ├── config.toml      # Configuración de Supabase CLI (puertos locales)
 │   └── schema.sql       # Schema consolidado de la base de datos
 ├── public/
-│   └── _redirects       # Redirect SPA para Netlify
+│   ├── _redirects       # Redirect SPA para Netlify
+│   └── login-hero.jpg   # Imagen del hero del login y marca de agua
 ├── package.json
 ├── vite.config.js
 └── netlify.toml         # (opcional) configuración de deploy
 
+### 🧪 Entornos
 
-🧪 Entornos
 El proyecto está configurado para trabajar con dos entornos de Supabase:
 
-Entorno	Backend	Variables de entorno
-Local	Supabase CLI + Docker	.env.local
+Entorno	Backend	Variables de entorno:
+
+Local	        Supabase CLI + Docker	        .env.local
 Producción	Supabase Cloud + Netlify	Variables en Netlify UI
 
-🚀 Instalación y desarrollo local
+### 🚀 Instalación y desarrollo local
 
 Requisitos
 Node.js 18+
 Docker Desktop
 Supabase CLI
 
-🌐 Deploy en producción
+### 🌐 Deploy en producción
 
 Crear el proyecto en Supabase Cloud y aplicar el schema.sql en el SQL Editor.
 Crear el bucket productos en Storage (público) y las políticas.
 Desplegar la Edge Function.
 
 
-📖 Referencias bibliográficas
+### 📖 Referencias bibliográficas
+
 El gran libro de HTML5, CSS3 y Javascript
 Juan Diego Gauchat
 Guía completa sobre las tecnologías fundamentales del desarrollo web moderno.
@@ -205,5 +219,5 @@ Marijn Haverbeke
 Libro moderno y práctico que cubre desde fundamentos hasta temas avanzados del lenguaje. Disponible gratuitamente en línea, con enfoque en código claro y eficiente.
 
 
-📝 Licencia
+### 📝 Licencia
 Proyecto desarrollado con fines educativos y de portafolio.
