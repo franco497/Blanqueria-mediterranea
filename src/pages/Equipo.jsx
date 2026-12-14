@@ -40,7 +40,7 @@ export function Equipo() {
         },
       );
       if (error) throw error;
-      setMensaje({ tipo: "ok", texto: "Vendedora creada correctamente." });
+      setMensaje({ tipo: "ok", texto: "Vendedor/a creado correctamente." });
       setNombre("");
       setEmail("");
       setPassword("");
@@ -62,7 +62,6 @@ export function Equipo() {
           <h2 className="brand-title">Mediterránea</h2>
         </div>
         <div className="header-actions">
-          {/* <span className="muted small">Hola, {profile?.nombre}</span> */}
           <button className="btn-outline btn-sm" onClick={signOut}>
             Salir
           </button>
@@ -78,6 +77,7 @@ export function Equipo() {
         <div className="equipo-grid">
           <section className="card">
             <h2 className="card-title">Nuevo vendedor/a</h2>
+            <br />
             <form className="stack" onSubmit={crearVendedora}>
               <div className="form-field">
                 <label>Nombre</label>
@@ -117,13 +117,13 @@ export function Equipo() {
                 </p>
               )}
               <button type="submit" className="btn-primary" disabled={creando}>
-                {creando ? "Creando…" : "Crear vendedora"}
+                {creando ? "Creando…" : "Crear vendedor/a"}
               </button>
             </form>
           </section>
 
           <section>
-            <h2 className="section-title">Vendedoras activas</h2>
+            <h2 className="section-title">Vendedor/a activo</h2>
             <ul className="equipo-lista">
               {vendedoras.map((v) => (
                 <li key={v.id} className="card equipo-card">
