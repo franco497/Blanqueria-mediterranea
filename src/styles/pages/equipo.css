@@ -1,7 +1,9 @@
 /* src/styles/pages/equipo.css */
 
 /* Fondo pastel + marca de agua (solo en equipo) */
-html:has(.equipo-grid) { background: var(--pastel-bg-solid); }
+html:has(.equipo-grid) {
+  background: var(--pastel-bg-solid);
+}
 body:has(.equipo-grid) {
   min-height: 100vh;
   background: var(--pastel-bg);
@@ -20,20 +22,31 @@ body:has(.equipo-grid)::before {
   mix-blend-mode: multiply;
   pointer-events: none;
 }
-body:has(.equipo-grid) #root { position: relative; z-index: 1; }
-body:has(.equipo-grid) .app-layout { background: transparent; }
+body:has(.equipo-grid) #root {
+  position: relative;
+  z-index: 1;
+}
+body:has(.equipo-grid) .app-layout {
+  background: transparent;
+}
 body:has(.equipo-grid) .app-header {
   background: rgba(255, 255, 255, 0.6);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--pastel-border);
 }
-body:has(.equipo-grid) .app-header .brand-small { color: var(--pastel-mint-deep) !important; }
-body:has(.equipo-grid) h2.brand-title { color: var(--pastel-teal-text) !important; }
+body:has(.equipo-grid) .app-header .brand-small {
+  color: var(--pastel-mint-deep) !important;
+}
+body:has(.equipo-grid) h2.brand-title {
+  color: var(--pastel-teal-text) !important;
+}
 body:has(.equipo-grid) h1.page-title {
   color: var(--pastel-teal-text) !important;
   letter-spacing: -0.02em;
 }
-body:has(.equipo-grid) .page-subtitle { color: var(--pastel-muted); }
+body:has(.equipo-grid) .page-subtitle {
+  color: var(--pastel-muted);
+}
 
 /* Layout */
 body:has(.equipo-grid) .equipo-grid {
@@ -42,7 +55,9 @@ body:has(.equipo-grid) .equipo-grid {
   margin-top: var(--space-8);
 }
 @media (min-width: 1024px) {
-  body:has(.equipo-grid) .equipo-grid { grid-template-columns: 360px 1fr; }
+  body:has(.equipo-grid) .equipo-grid {
+    grid-template-columns: 360px 1fr;
+  }
 }
 
 /* Cards y lista */
@@ -107,7 +122,10 @@ body:has(.equipo-grid) .form-field input {
   border: 1.5px solid transparent;
   border-radius: var(--radius-pill);
   outline: none;
-  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 body:has(.equipo-grid) .form-field input::placeholder {
   color: #a7b4b6;
@@ -119,4 +137,90 @@ body:has(.equipo-grid) .form-field input:focus {
   background: var(--pastel-white);
   border-color: var(--pastel-mint-deep);
   box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.25);
+}
+
+/* ---------- Modal de detalles ---------- */
+body:has(.equipo-grid) .modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(43, 47, 51, 0.5);
+  backdrop-filter: blur(4px);
+  padding: var(--space-4);
+}
+body:has(.equipo-grid) .modal-content {
+  width: 100%;
+  max-width: 460px;
+  background: var(--pastel-white);
+  border: 1px solid var(--pastel-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pastel);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+body:has(.equipo-grid) .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+body:has(.equipo-grid) .modal-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--pastel-teal-text);
+}
+body:has(.equipo-grid) .modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 1rem;
+  color: var(--pastel-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+body:has(.equipo-grid) .modal-close:hover {
+  background: var(--pastel-mint-soft);
+  color: var(--pastel-ink);
+}
+body:has(.equipo-grid) .modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+body:has(.equipo-grid) .modal-field {
+  font-size: 0.9rem;
+  color: var(--pastel-ink);
+  padding: var(--space-3);
+  background: var(--pastel-mint-soft);
+  border-radius: var(--radius-sm);
+  word-break: break-word;
+  margin: 0;
+}
+body:has(.equipo-grid) .modal-field strong {
+  color: var(--pastel-teal-text);
+  font-weight: 600;
+  margin-right: 0.5rem;
+}
+body:has(.equipo-grid) .modal-id {
+  font-family: monospace;
+  font-size: 0.8rem;
+  color: var(--pastel-muted);
+  word-break: break-all;
+}
+body:has(.equipo-grid) .modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
 }
