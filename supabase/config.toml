@@ -419,3 +419,9 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/crear-vendedora/deno.json"
 entrypoint = "./functions/crear-vendedora/index.ts"
+
+[functions.actualizar-vendedora]
+enabled = true
+verify_jwt = false
+import_map = "./functions/actualizar-vendedora/deno.json"
+entrypoint = "./functions/actualizar-vendedora/index.ts"

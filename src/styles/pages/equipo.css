@@ -224,3 +224,15 @@ body:has(.equipo-grid) .modal-footer {
   justify-content: flex-end;
   gap: var(--space-2);
 }
+
+/* ---------- Acciones de la tarjeta de vendedora ---------- */
+body:has(.equipo-grid) .equipo-card-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+/* El modal de edición reutiliza el CSS del modal de detalles */
+body:has(.equipo-grid) .modal-body .form-field {
+  margin-bottom: var(--space-2);
+}
