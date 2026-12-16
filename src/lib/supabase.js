@@ -17,3 +17,6 @@ export const supabase = createClient(supabaseUrl, supabaseKey, {
     detectSessionInUrl: true,
   },
 });
+
+// TEMPORAL: exponer supabase en window para debug
+window.__supabase = supabase;
