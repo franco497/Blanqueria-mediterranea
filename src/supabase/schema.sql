@@ -10,8 +10,18 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   nombre TEXT NOT NULL DEFAULT '',
   rol TEXT NOT NULL DEFAULT 'ventas' CHECK (rol IN ('admin','ventas')),
+  email TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Si la tabla ya existía sin la columna email, agregarla
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS email TEXT;
+
+-- Copiar el email de auth.users a profiles para los usuarios existentes
+UPDATE public.profiles p
+SET email = u.email
+FROM auth.users u
+WHERE p.id = u.id AND p.email IS NULL;
 
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
@@ -20,21 +30,24 @@ CREATE POLICY "perfiles_select" ON public.profiles
   FOR SELECT TO authenticated USING (true);
 
 GRANT SELECT ON public.profiles TO authenticated;
+GRANT ALL ON public.profiles TO service_role;
 
--- Trigger: crear profile al crear usuario en Auth
+-- Trigger: crear profile al crear usuario en Auth (con email)
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER SET search_path = public
 AS $$
 BEGIN
-  INSERT INTO public.profiles (id, nombre, rol)
+  INSERT INTO public.profiles (id, nombre, rol, email)
   VALUES (
     NEW.id,
     COALESCE(NEW.raw_user_meta_data->>'nombre', NEW.email),
-    COALESCE(NEW.raw_user_meta_data->>'rol', 'ventas')
+    COALESCE(NEW.raw_user_meta_data->>'rol', 'ventas'),
+    NEW.email
   )
-  ON CONFLICT (id) DO NOTHING;
+  ON CONFLICT (id) DO UPDATE
+  SET email = EXCLUDED.email;
   RETURN NEW;
 END;
 $$;
@@ -60,7 +73,6 @@ CREATE TABLE IF NOT EXISTS public.productos (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Si la tabla ya existía sin las columnas nuevas, agregarlas
 ALTER TABLE public.productos ADD COLUMN IF NOT EXISTS categoria TEXT NOT NULL DEFAULT 'Sin categoría';
 ALTER TABLE public.productos ADD COLUMN IF NOT EXISTS codigo TEXT;
 
@@ -277,47 +289,29 @@ $$;
 -- ------------------------------------------------------------
 -- El bucket se crea desde el Dashboard (Storage → New bucket → "productos", público)
 -- Estas políticas asumen que el bucket ya existe.
+
+-- SELECT: cualquiera puede ver las imágenes (bucket público)
 DROP POLICY IF EXISTS "productos bucket select" ON storage.objects;
 CREATE POLICY "productos bucket select" ON storage.objects
   FOR SELECT TO anon, authenticated USING (bucket_id = 'productos');
 
+-- INSERT: solo usuarios autenticados (admin o ventas) pueden subir
 DROP POLICY IF EXISTS "productos bucket insert" ON storage.objects;
 CREATE POLICY "productos bucket insert" ON storage.objects
   FOR INSERT TO authenticated WITH CHECK (bucket_id = 'productos');
 
+-- UPDATE: solo autenticados
 DROP POLICY IF EXISTS "productos bucket update" ON storage.objects;
 CREATE POLICY "productos bucket update" ON storage.objects
   FOR UPDATE TO authenticated
   USING (bucket_id = 'productos') WITH CHECK (bucket_id = 'productos');
 
+-- DELETE: solo autenticados
 DROP POLICY IF EXISTS "productos bucket delete" ON storage.objects;
 CREATE POLICY "productos bucket delete" ON storage.objects
   FOR DELETE TO authenticated USING (bucket_id = 'productos');
 
--- ------------------------------------------------------------
--- 8. LIMPIEZA: tabla vendedoras obsoleta (migrada a profiles)
--- ------------------------------------------------------------
-DROP TABLE IF EXISTS public.vendedoras;
-
--- ------------------------------------------------------------
--- 9. POLITICA DE SEGURIDAD PARA HACER INSERT AL BUCKET
--- ------------------------------------------------------------
-
-CREATE POLICY "permitir_subida_productos"
-ON storage.objects
-FOR INSERT
-TO authenticated
-WITH CHECK (bucket_id = 'productos');
-
-//politica para ver la foto en el selec
-
-CREATE POLICY "permitir_lectura_productos"
-ON storage.objects
-FOR SELECT
-TO authenticated
-USING (bucket_id = 'productos');
-
--- Políticas de Storage para el bucket productos
+-- Políticas con nombres alternativos (compatibilidad con versiones anteriores)
 DROP POLICY IF EXISTS "permitir_subida_productos" ON storage.objects;
 CREATE POLICY "permitir_subida_productos" ON storage.objects
   FOR INSERT TO authenticated WITH CHECK (bucket_id = 'productos');
@@ -326,7 +320,6 @@ DROP POLICY IF EXISTS "permitir_lectura_productos" ON storage.objects;
 CREATE POLICY "permitir_lectura_productos" ON storage.objects
   FOR SELECT TO authenticated USING (bucket_id = 'productos');
 
--- (Opcional) update y delete para admin
 DROP POLICY IF EXISTS "permitir_update_productos" ON storage.objects;
 CREATE POLICY "permitir_update_productos" ON storage.objects
   FOR UPDATE TO authenticated
@@ -336,7 +329,16 @@ DROP POLICY IF EXISTS "permitir_delete_productos" ON storage.objects;
 CREATE POLICY "permitir_delete_productos" ON storage.objects
   FOR DELETE TO authenticated USING (bucket_id = 'productos');
 
-//---------------------------------------------------------------------
+-- ------------------------------------------------------------
+-- 8. LIMPIEZA: tabla vendedoras obsoleta (migrada a profiles)
+-- ------------------------------------------------------------
+DROP TABLE IF EXISTS public.vendedoras;
 
-UPDATE public.profiles SET rol = 'ventas', nombre = 'Vendedora Prueba'
-WHERE id = (SELECT id FROM auth.users WHERE email = 'vendedora@test.com');
+-- ------------------------------------------------------------
+-- 9. NOTA: Creación del bucket productos
+-- ------------------------------------------------------------
+-- El bucket se crea desde el Dashboard (Storage → New bucket → "productos", público).
+-- O por SQL:
+-- INSERT INTO storage.buckets (id, name, public)
+-- VALUES ('productos', 'productos', true)
+-- ON CONFLICT (id) DO NOTHING;

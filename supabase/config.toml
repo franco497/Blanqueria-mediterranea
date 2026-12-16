@@ -93,7 +93,7 @@ enabled = true
 # max_header_length = 4096
 
 [studio]
-enabled = false
+enabled = true
 # Port to use for Supabase Studio.
 port = 54523
 # External URL of the API server that frontend connects to.
@@ -419,3 +419,9 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/crear-vendedora/deno.json"
 entrypoint = "./functions/crear-vendedora/index.ts"
+
+[functions.actualizar-vendedora]
+enabled = true
+verify_jwt = false
+import_map = "./functions/actualizar-vendedora/deno.json"
+entrypoint = "./functions/actualizar-vendedora/index.ts"

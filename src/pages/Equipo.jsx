@@ -4,6 +4,8 @@ import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
 import { BackButton } from "../components/BackButton";
 import { Footer } from "../components/Footer";
+import { ModalDetallesVendedora } from "../components/ModalDetallesVendedora";
+import { ModalEditarVendedora } from "../components/ModalEditarVendedora";
 
 export function Equipo() {
   const rol = useRol("admin");
@@ -14,11 +16,13 @@ export function Equipo() {
   const [password, setPassword] = useState("");
   const [mensaje, setMensaje] = useState(null);
   const [creando, setCreando] = useState(false);
+  const [vendedoraDetalles, setVendedoraDetalles] = useState(null);
+  const [vendedoraEditar, setVendedoraEditar] = useState(null);
 
   async function cargarVendedoras() {
     const { data } = await supabase
       .from("profiles")
-      .select("id, nombre, rol")
+      .select("id, nombre, rol, email, created_at")
       .eq("rol", "ventas")
       .order("nombre");
     setVendedoras(data ?? []);
@@ -128,7 +132,20 @@ export function Equipo() {
               {vendedoras.map((v) => (
                 <li key={v.id} className="card equipo-card">
                   <span className="equipo-nombre">{v.nombre}</span>
-                  <span className="muted small">Rol: {v.rol}</span>
+                  <div className="equipo-card-actions">
+                    <button
+                      className="btn-secondary btn-sm"
+                      onClick={() => setVendedoraDetalles(v)}
+                    >
+                      Ver detalles
+                    </button>
+                    <button
+                      className="btn-secondary btn-sm"
+                      onClick={() => setVendedoraEditar(v)}
+                    >
+                      Editar
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -136,6 +153,21 @@ export function Equipo() {
         </div>
       </main>
       <Footer />
+
+      {vendedoraDetalles ? (
+        <ModalDetallesVendedora
+          vendedora={vendedoraDetalles}
+          onClose={() => setVendedoraDetalles(null)}
+        />
+      ) : null}
+
+      {vendedoraEditar ? (
+        <ModalEditarVendedora
+          vendedora={vendedoraEditar}
+          onClose={() => setVendedoraEditar(null)}
+          onGuardado={() => cargarVendedoras()}
+        />
+      ) : null}
     </div>
   );
 }
