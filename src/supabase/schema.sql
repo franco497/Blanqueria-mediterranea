@@ -345,3 +345,28 @@ DROP TABLE IF EXISTS public.vendedoras;
 
 -- Dar permisos completos a service_role sobre profiles
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.profiles TO service_role;
+
+-- 1. Agregar columna activo a profiles
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS activo BOOLEAN NOT NULL DEFAULT true;
+
+-- 2. Actualizar el trigger para que los nuevos perfiles sean activos
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER SET search_path = public
+AS $$
+BEGIN
+  INSERT INTO public.profiles (id, nombre, rol, email, activo)
+  VALUES (
+    NEW.id,
+    COALESCE(NEW.raw_user_meta_data->>'nombre', NEW.email),
+    COALESCE(NEW.raw_user_meta_data->>'rol', 'ventas'),
+    NEW.email,
+    true
+  )
+  ON CONFLICT (id) DO UPDATE
+  SET email = EXCLUDED.email;
+  RETURN NEW;
+END;
+$$;
