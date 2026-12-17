@@ -342,3 +342,6 @@ DROP TABLE IF EXISTS public.vendedoras;
 -- INSERT INTO storage.buckets (id, name, public)
 -- VALUES ('productos', 'productos', true)
 -- ON CONFLICT (id) DO NOTHING;
+
+-- Dar permisos completos a service_role sobre profiles
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.profiles TO service_role;
