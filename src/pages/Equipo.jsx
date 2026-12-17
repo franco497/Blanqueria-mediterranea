@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useRol } from "../hooks/useRol";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
@@ -18,11 +18,12 @@ export function Equipo() {
   const [creando, setCreando] = useState(false);
   const [vendedoraDetalles, setVendedoraDetalles] = useState(null);
   const [vendedoraEditar, setVendedoraEditar] = useState(null);
+  const [filtroEstado, setFiltroEstado] = useState("activos");
 
   async function cargarVendedoras() {
     const { data } = await supabase
       .from("profiles")
-      .select("id, nombre, rol, email, created_at")
+      .select("id, nombre, rol, email, created_at, activo")
       .eq("rol", "ventas")
       .order("nombre");
     setVendedoras(data ?? []);
@@ -31,6 +32,17 @@ export function Equipo() {
   useEffect(() => {
     if (rol === "admin") cargarVendedoras();
   }, [rol]);
+
+  // Filtrar por estado
+  const vendedorasFiltradas = useMemo(() => {
+    if (filtroEstado === "activos") {
+      return vendedoras.filter((v) => v.activo !== false);
+    }
+    if (filtroEstado === "inactivos") {
+      return vendedoras.filter((v) => v.activo === false);
+    }
+    return vendedoras;
+  }, [vendedoras, filtroEstado]);
 
   async function crearVendedora(e) {
     e.preventDefault();
@@ -53,6 +65,36 @@ export function Equipo() {
       setMensaje({ tipo: "error", texto: err.message });
     } finally {
       setCreando(false);
+    }
+  }
+
+  async function borrarVendedora(v) {
+    if (!confirm(`¿Borrar a "${v.nombre}"? Podrá restaurarse después.`)) return;
+    try {
+      const { data, error } = await supabase.functions.invoke(
+        "borrar-vendedora",
+        { body: { id: v.id } }
+      );
+      if (error) throw error;
+      setMensaje({ tipo: "ok", texto: "Vendedor/a borrado correctamente." });
+      await cargarVendedoras();
+    } catch (err) {
+      setMensaje({ tipo: "error", texto: err.message });
+    }
+  }
+
+  async function restaurarVendedora(v) {
+    if (!confirm(`¿Restaurar a "${v.nombre}"?`)) return;
+    try {
+      const { data, error } = await supabase.functions.invoke(
+        "restaurar-vendedora",
+        { body: { id: v.id } }
+      );
+      if (error) throw error;
+      setMensaje({ tipo: "ok", texto: "Vendedor/a restaurado correctamente." });
+      await cargarVendedoras();
+    } catch (err) {
+      setMensaje({ tipo: "error", texto: err.message });
     }
   }
 
@@ -127,11 +169,36 @@ export function Equipo() {
           </section>
 
           <section>
-            <h2 className="section-title">Vendedor/a activo</h2>
+            <h2 className="section-title">Vendedor/a</h2>
+
+            {/* Filtro por estado */}
+            <div className="filtro-estado">
+              <label htmlFor="filtro-estado">Filtrar por estado</label>
+              <select
+                id="filtro-estado"
+                value={filtroEstado}
+                onChange={(e) => setFiltroEstado(e.target.value)}
+              >
+                <option value="activos">✅ Activos</option>
+                <option value="inactivos">❌ Inactivos</option>
+                <option value="todos">📋 Todos</option>
+              </select>
+            </div>
+
             <ul className="equipo-lista">
-              {vendedoras.map((v) => (
-                <li key={v.id} className="card equipo-card">
-                  <span className="equipo-nombre">{v.nombre}</span>
+              {vendedorasFiltradas.map((v) => (
+                <li
+                  key={v.id}
+                  className={`card equipo-card ${
+                    v.activo === false ? "inactivo" : ""
+                  }`}
+                >
+                  <div className="equipo-card-info">
+                    <span className="equipo-nombre">{v.nombre}</span>
+                    {v.activo === false && (
+                      <span className="equipo-badge-inactivo">Inactivo</span>
+                    )}
+                  </div>
                   <div className="equipo-card-actions">
                     <button
                       className="btn-secondary btn-sm"
@@ -139,12 +206,29 @@ export function Equipo() {
                     >
                       Ver detalles
                     </button>
-                    <button
-                      className="btn-secondary btn-sm"
-                      onClick={() => setVendedoraEditar(v)}
-                    >
-                      Editar
-                    </button>
+                    {v.activo === false ? (
+                      <button
+                        className="btn-secondary btn-sm"
+                        onClick={() => restaurarVendedora(v)}
+                      >
+                        Restaurar
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          className="btn-secondary btn-sm"
+                          onClick={() => setVendedoraEditar(v)}
+                        >
+                          Editar
+                        </button>
+                        <button
+                          className="btn-danger btn-sm"
+                          onClick={() => borrarVendedora(v)}
+                        >
+                          Borrar
+                        </button>
+                      </>
+                    )}
                   </div>
                 </li>
               ))}
