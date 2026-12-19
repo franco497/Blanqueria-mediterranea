@@ -11,11 +11,13 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   nombre TEXT NOT NULL DEFAULT '',
   rol TEXT NOT NULL DEFAULT 'ventas' CHECK (rol IN ('admin','ventas')),
   email TEXT,
+  activo BOOLEAN NOT NULL DEFAULT true,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Si la tabla ya existía sin la columna email, agregarla
+-- Si la tabla ya existía sin las columnas nuevas, agregarlas
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS email TEXT;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS activo BOOLEAN NOT NULL DEFAULT true;
 
 -- Copiar el email de auth.users a profiles para los usuarios existentes
 UPDATE public.profiles p
@@ -32,19 +34,20 @@ CREATE POLICY "perfiles_select" ON public.profiles
 GRANT SELECT ON public.profiles TO authenticated;
 GRANT ALL ON public.profiles TO service_role;
 
--- Trigger: crear profile al crear usuario en Auth (con email)
+-- Trigger: crear profile al crear usuario en Auth (con email y activo)
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER SET search_path = public
 AS $$
 BEGIN
-  INSERT INTO public.profiles (id, nombre, rol, email)
+  INSERT INTO public.profiles (id, nombre, rol, email, activo)
   VALUES (
     NEW.id,
     COALESCE(NEW.raw_user_meta_data->>'nombre', NEW.email),
     COALESCE(NEW.raw_user_meta_data->>'rol', 'ventas'),
-    NEW.email
+    NEW.email,
+    true
   )
   ON CONFLICT (id) DO UPDATE
   SET email = EXCLUDED.email;
@@ -342,31 +345,3 @@ DROP TABLE IF EXISTS public.vendedoras;
 -- INSERT INTO storage.buckets (id, name, public)
 -- VALUES ('productos', 'productos', true)
 -- ON CONFLICT (id) DO NOTHING;
-
--- Dar permisos completos a service_role sobre profiles
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.profiles TO service_role;
-
--- 1. Agregar columna activo a profiles
-ALTER TABLE public.profiles
-  ADD COLUMN IF NOT EXISTS activo BOOLEAN NOT NULL DEFAULT true;
-
--- 2. Actualizar el trigger para que los nuevos perfiles sean activos
-CREATE OR REPLACE FUNCTION public.handle_new_user()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER SET search_path = public
-AS $$
-BEGIN
-  INSERT INTO public.profiles (id, nombre, rol, email, activo)
-  VALUES (
-    NEW.id,
-    COALESCE(NEW.raw_user_meta_data->>'nombre', NEW.email),
-    COALESCE(NEW.raw_user_meta_data->>'rol', 'ventas'),
-    NEW.email,
-    true
-  )
-  ON CONFLICT (id) DO UPDATE
-  SET email = EXCLUDED.email;
-  RETURN NEW;
-END;
-$$;

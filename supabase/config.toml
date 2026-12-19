@@ -40,7 +40,7 @@ health_timeout = "2m"
 # server_version;` on the remote database to check.
 major_version = 17
 # OrioleDB version to use as the Postgres storage engine. Leave empty to use the default engine.
-orioledb_version = ""
+# orioledb_version = ""
 
 [db.pooler]
 enabled = false
@@ -103,7 +103,8 @@ openai_api_key = "env(OPENAI_API_KEY)"
 
 # Email testing server. Emails sent with the local dev setup are not actually sent - rather, they
 # are monitored, and you can view the emails that would have been sent from the web interface.
-[local_smtp]
+#[local_smtp]
+[inbucket]
 enabled = true
 # Port to use for the email testing server web interface.
 port = 54524
@@ -417,11 +418,11 @@ enabled = true
 [functions.crear-vendedora]
 enabled = true
 verify_jwt = false
-import_map = "./functions/crear-vendedora/deno.json"
+# import_map = "./functions/crear-vendedora/deno.json"
 entrypoint = "./functions/crear-vendedora/index.ts"
 
 [functions.actualizar-vendedora]
 enabled = true
 verify_jwt = false
-import_map = "./functions/actualizar-vendedora/deno.json"
+# import_map = "./functions/actualizar-vendedora/deno.json"
 entrypoint = "./functions/actualizar-vendedora/index.ts"
