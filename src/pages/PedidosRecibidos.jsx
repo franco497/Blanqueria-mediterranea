@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useRol } from "../hooks/useRol";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
@@ -20,8 +20,9 @@ export function PedidosRecibidos() {
   const [pedidos, setPedidos] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [mensaje, setMensaje] = useState(null);
-  const [editando, setEditando] = useState(null); // {id, vendedora, nota}
+  const [editando, setEditando] = useState(null); // {id, nota, estado, items}
   const [guardando, setGuardando] = useState(false);
+  const [filtroVendedora, setFiltroVendedora] = useState("todas");
 
   async function cargar() {
     setIsLoading(true);
@@ -64,26 +65,58 @@ export function PedidosRecibidos() {
     }
   }
 
+  function abrirEdicion(pedido) {
+    setEditando({
+      id: pedido.id,
+      vendedora: pedido.vendedora, // solo lectura
+      nota: pedido.nota ?? "",
+      estado: pedido.estado,
+      items: pedido.pedido_items.map((i) => ({
+        id: i.id,
+        nombre: i.nombre,
+        precio: Number(i.precio),
+        cantidad: i.cantidad,
+      })),
+    });
+  }
+
+  function cambiarCantidadItem(itemId, cantidad) {
+    setEditando((prev) => ({
+      ...prev,
+      items: prev.items.map((i) =>
+        i.id === itemId
+          ? { ...i, cantidad: Math.max(1, Number(cantidad) || 1) }
+          : i,
+      ),
+    }));
+  }
+
   async function guardarEdicion() {
     if (!editando) return;
-    if (!editando.vendedora.trim()) {
-      setMensaje({ tipo: "error", texto: "El nombre no puede quedar vacío." });
-      return;
-    }
     setGuardando(true);
     try {
-      const { error } = await supabase
+      const { error: pedidoError } = await supabase
         .from("pedidos")
         .update({
-          vendedora: editando.vendedora.trim(),
           nota: editando.nota.trim(),
+          estado: editando.estado,
         })
         .eq("id", editando.id);
-      if (error) throw error;
+      if (pedidoError) throw pedidoError;
+
+      for (const item of editando.items) {
+        const { error: itemError } = await supabase
+          .from("pedido_items")
+          .update({ cantidad: item.cantidad })
+          .eq("id", item.id);
+        if (itemError) throw itemError;
+      }
+
       setEditando(null);
       await cargar();
       setMensaje({ tipo: "ok", texto: "Pedido actualizado." });
     } catch (e) {
+      console.error(e);
       setMensaje({ tipo: "error", texto: e.message });
     } finally {
       setGuardando(false);
@@ -103,10 +136,31 @@ export function PedidosRecibidos() {
     }
   }
 
-  if (rol !== "admin") return null;
+  // Pedidos pendientes (no entregados)
+  const pendientes = useMemo(
+    () => pedidos.filter((p) => p.estado !== "entregado"),
+    [pedidos],
+  );
 
-  const pendientes = pedidos.filter((p) => p.estado !== "entregado");
-  const entregados = pedidos.filter((p) => p.estado === "entregado");
+  // Pedidos entregados (base para el filtro)
+  const entregados = useMemo(
+    () => pedidos.filter((p) => p.estado === "entregado"),
+    [pedidos],
+  );
+
+  // Vendedoras únicas que tienen pedidos entregados
+  const vendedorasEntregados = useMemo(() => {
+    const set = new Set(entregados.map((p) => p.vendedora));
+    return [...set].sort();
+  }, [entregados]);
+
+  // Pedidos entregados filtrados por vendedora
+  const entregadosFiltrados = useMemo(() => {
+    if (filtroVendedora === "todas") return entregados;
+    return entregados.filter((p) => p.vendedora === filtroVendedora);
+  }, [entregados, filtroVendedora]);
+
+  if (rol !== "admin") return null;
 
   return (
     <div className="app-layout">
@@ -116,9 +170,6 @@ export function PedidosRecibidos() {
           <h2 className="brand-title">Mediterránea</h2>
         </div>
         <div className="header-actions">
-          {/*           <span className="muted small">
-            Hola, {profile?.nombre || "Clarisa"}
-          </span> */}
           <button className="btn-outline btn-sm" onClick={signOut}>
             Salir
           </button>
@@ -147,7 +198,6 @@ export function PedidosRecibidos() {
                 (acc, i) => acc + Number(i.precio) * i.cantidad,
                 0,
               );
-              const estaEditando = editando?.id === pedido.id;
               return (
                 <li key={pedido.id} className="card pedido-card">
                   <div className="pedido-head">
@@ -160,13 +210,7 @@ export function PedidosRecibidos() {
                     <div className="pedido-acciones">
                       <button
                         className="btn-secondary btn-sm"
-                        onClick={() =>
-                          setEditando({
-                            id: pedido.id,
-                            vendedora: pedido.vendedora,
-                            nota: pedido.nota,
-                          })
-                        }
+                        onClick={() => abrirEdicion(pedido)}
                       >
                         Modificar
                       </button>
@@ -178,52 +222,6 @@ export function PedidosRecibidos() {
                       </button>
                     </div>
                   </div>
-
-                  {estaEditando ? (
-                    <div className="pedido-edicion">
-                      <div className="form-field">
-                        <label htmlFor={`vendedora-${pedido.id}`}>
-                          Vendedora
-                        </label>
-                        <input
-                          id={`vendedora-${pedido.id}`}
-                          value={editando.vendedora}
-                          onChange={(e) =>
-                            setEditando({
-                              ...editando,
-                              vendedora: e.target.value,
-                            })
-                          }
-                        />
-                      </div>
-                      <div className="form-field">
-                        <label htmlFor={`nota-${pedido.id}`}>Nota</label>
-                        <textarea
-                          id={`nota-${pedido.id}`}
-                          rows={2}
-                          value={editando.nota}
-                          onChange={(e) =>
-                            setEditando({ ...editando, nota: e.target.value })
-                          }
-                        />
-                      </div>
-                      <div className="form-actions">
-                        <button
-                          className="btn-primary btn-sm"
-                          onClick={guardarEdicion}
-                          disabled={guardando}
-                        >
-                          {guardando ? "Guardando…" : "Guardar"}
-                        </button>
-                        <button
-                          className="btn-outline btn-sm"
-                          onClick={() => setEditando(null)}
-                        >
-                          Cancelar
-                        </button>
-                      </div>
-                    </div>
-                  ) : null}
 
                   <div className="pedido-estados">
                     {ESTADOS.map((estado) => {
@@ -274,16 +272,39 @@ export function PedidosRecibidos() {
         )}
 
         <section className="entregas-section">
-          <h2 className="section-title">Registro de entregas</h2>
-          <p className="muted small">
-            Historial de pedidos entregados, del más reciente al más viejo.
-          </p>
+          <div className="entregas-header">
+            <div>
+              <h2 className="section-title">Registro de entregas</h2>
+              <p className="muted small">
+                Historial de pedidos entregados, del más reciente al más viejo.
+              </p>
+            </div>
+            <div className="filtro-vendedora">
+              <label htmlFor="filtro-vendedora">Filtrar por vendedor/a</label>
+              <select
+                id="filtro-vendedora"
+                value={filtroVendedora}
+                onChange={(e) => setFiltroVendedora(e.target.value)}
+              >
+                <option value="todas">Todos los vendedores/as</option>
+                {vendedorasEntregados.map((v) => (
+                  <option key={v} value={v}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
 
-          {entregados.length === 0 ? (
-            <p className="muted">Todavía no hay entregas registradas.</p>
+          {entregadosFiltrados.length === 0 ? (
+            <p className="muted">
+              {filtroVendedora === "todas"
+                ? "Todavía no hay entregas registradas."
+                : `No hay entregas de "${filtroVendedora}".`}
+            </p>
           ) : (
             <ul className="pedidos-lista">
-              {entregados.map((pedido) => {
+              {entregadosFiltrados.map((pedido) => {
                 const total = pedido.pedido_items.reduce(
                   (acc, i) => acc + Number(i.precio) * i.cantidad,
                   0,
@@ -318,6 +339,104 @@ export function PedidosRecibidos() {
         </section>
       </main>
       <Footer />
+
+      {/* Modal de edición del pedido */}
+      {editando ? (
+        <div className="modal-overlay" onClick={() => setEditando(null)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2 className="modal-title">Editar pedido</h2>
+              <button
+                className="modal-close"
+                onClick={() => setEditando(null)}
+                aria-label="Cerrar"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="modal-body">
+              <div className="form-field">
+                <label>Vendedora</label>
+                <input
+                  value={editando.vendedora}
+                  disabled
+                  className="modal-readonly"
+                />
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="edit-nota">Nota</label>
+                <textarea
+                  id="edit-nota"
+                  rows={2}
+                  value={editando.nota}
+                  onChange={(e) =>
+                    setEditando({ ...editando, nota: e.target.value })
+                  }
+                  placeholder="Nota del pedido"
+                />
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="edit-estado">Estado</label>
+                <select
+                  id="edit-estado"
+                  value={editando.estado}
+                  onChange={(e) =>
+                    setEditando({ ...editando, estado: e.target.value })
+                  }
+                >
+                  <option value="pendiente">Pendiente</option>
+                  <option value="preparado">Preparado</option>
+                  <option value="entregado">Entregado</option>
+                </select>
+              </div>
+
+              <div className="modal-items">
+                <label>Productos</label>
+                <ul className="modal-items-list">
+                  {editando.items.map((item) => (
+                    <li key={item.id} className="modal-item">
+                      <span className="modal-item-nombre">{item.nombre}</span>
+                      <div className="modal-item-cantidad">
+                        <input
+                          type="number"
+                          min="1"
+                          value={item.cantidad}
+                          onChange={(e) =>
+                            cambiarCantidadItem(item.id, e.target.value)
+                          }
+                        />
+                        <span className="muted small">
+                          × {formatearPrecio(item.precio)}
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="modal-footer">
+              <button
+                className="btn-outline"
+                onClick={() => setEditando(null)}
+                disabled={guardando}
+              >
+                Cancelar
+              </button>
+              <button
+                className="btn-primary"
+                onClick={guardarEdicion}
+                disabled={guardando}
+              >
+                {guardando ? "Guardando…" : "Guardar cambios"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

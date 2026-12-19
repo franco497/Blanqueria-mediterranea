@@ -1,7 +1,9 @@
 /* src/styles/pages/pedidos-recibidos.css */
 
 /* Fondo pastel + marca de agua */
-html:has(.pedidos-lista) { background: var(--pastel-bg-solid); }
+html:has(.pedidos-lista) {
+  background: var(--pastel-bg-solid);
+}
 body:has(.pedidos-lista) {
   min-height: 100vh;
   background: var(--pastel-bg);
@@ -20,20 +22,31 @@ body:has(.pedidos-lista)::before {
   mix-blend-mode: multiply;
   pointer-events: none;
 }
-body:has(.pedidos-lista) #root { position: relative; z-index: 1; }
-body:has(.pedidos-lista) .app-layout { background: transparent; }
+body:has(.pedidos-lista) #root {
+  position: relative;
+  z-index: 1;
+}
+body:has(.pedidos-lista) .app-layout {
+  background: transparent;
+}
 body:has(.pedidos-lista) .app-header {
   background: rgba(255, 255, 255, 0.6);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--pastel-border);
 }
-body:has(.pedidos-lista) .app-header .brand-small { color: var(--pastel-mint-deep) !important; }
-body:has(.pedidos-lista) h2.brand-title { color: var(--pastel-teal-text) !important; }
+body:has(.pedidos-lista) .app-header .brand-small {
+  color: var(--pastel-mint-deep) !important;
+}
+body:has(.pedidos-lista) h2.brand-title {
+  color: var(--pastel-teal-text) !important;
+}
 body:has(.pedidos-lista) h1.page-title {
   color: var(--pastel-teal-text) !important;
   letter-spacing: -0.02em;
 }
-body:has(.pedidos-lista) .page-subtitle { color: var(--pastel-muted); }
+body:has(.pedidos-lista) .page-subtitle {
+  color: var(--pastel-muted);
+}
 body:has(.pedidos-lista) .section-title {
   font-size: 1.4rem;
   font-weight: 600;
@@ -63,14 +76,23 @@ body:has(.pedidos-lista) .pedido-card {
   border: 1px solid var(--pastel-border);
   border-radius: 24px;
   box-shadow: var(--shadow-pastel);
-  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
 }
 body:has(.pedidos-lista) .pedido-card::before {
   content: "";
   position: absolute;
-  top: 0; bottom: 0; left: 0;
+  top: 0;
+  bottom: 0;
+  left: 0;
   width: 6px;
-  background: linear-gradient(180deg, var(--pastel-mint), var(--pastel-mint-deep));
+  background: linear-gradient(
+    180deg,
+    var(--pastel-mint),
+    var(--pastel-mint-deep)
+  );
 }
 body:has(.pedidos-lista) .pedido-card:hover {
   transform: translateY(-3px);
@@ -98,7 +120,10 @@ body:has(.pedidos-lista) .pedido-vendedora {
   font-weight: 600;
   color: var(--pastel-ink);
 }
-body:has(.pedidos-lista) .pedido-acciones { display: flex; gap: var(--space-2); }
+body:has(.pedidos-lista) .pedido-acciones {
+  display: flex;
+  gap: var(--space-2);
+}
 
 /* Edición */
 body:has(.pedidos-lista) .pedido-edicion {
@@ -120,7 +145,9 @@ body:has(.pedidos-lista) .pedido-edicion label {
   text-transform: uppercase;
   color: var(--pastel-teal-text);
 }
-body:has(.pedidos-lista) .pedido-edicion input:not([type="checkbox"]):not([type="radio"]),
+body:has(.pedidos-lista)
+  .pedido-edicion
+  input:not([type="checkbox"]):not([type="radio"]),
 body:has(.pedidos-lista) .pedido-edicion select,
 body:has(.pedidos-lista) .pedido-edicion textarea {
   width: 100%;
@@ -132,7 +159,9 @@ body:has(.pedidos-lista) .pedido-edicion textarea {
   border: 1.5px solid var(--pastel-border);
   border-radius: 999px;
   outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 body:has(.pedidos-lista) .pedido-edicion input:focus,
 body:has(.pedidos-lista) .pedido-edicion select:focus,
@@ -203,4 +232,226 @@ body:has(.pedidos-lista) .entregas-section {
   margin-top: var(--space-12);
   padding-top: var(--space-6);
   border-top: 1px solid var(--pastel-border);
+}
+
+/* ---------- Modal de edición de pedido ---------- */
+body:has(.pedidos-lista) .modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(43, 47, 51, 0.5);
+  backdrop-filter: blur(4px);
+  padding: var(--space-4);
+}
+body:has(.pedidos-lista) .modal-content {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--pastel-white);
+  border: 1px solid var(--pastel-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pastel);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+body:has(.pedidos-lista) .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+body:has(.pedidos-lista) .modal-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--pastel-teal-text);
+}
+body:has(.pedidos-lista) .modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 1rem;
+  color: var(--pastel-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+body:has(.pedidos-lista) .modal-close:hover {
+  background: var(--pastel-mint-soft);
+  color: var(--pastel-ink);
+}
+body:has(.pedidos-lista) .modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+body:has(.pedidos-lista) .modal-body .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+body:has(.pedidos-lista) .modal-body label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pastel-teal-text);
+  padding-left: 0.4rem;
+}
+body:has(.pedidos-lista) .modal-body input,
+body:has(.pedidos-lista) .modal-body textarea,
+body:has(.pedidos-lista) .modal-body select {
+  width: 100%;
+  height: 42px;
+  padding: 0 1rem;
+  font-size: 0.9rem;
+  color: var(--pastel-ink);
+  background: var(--pastel-mint-soft);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-pill);
+  outline: none;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+body:has(.pedidos-lista) .modal-body textarea {
+  height: auto;
+  min-height: 60px;
+  padding: 0.6rem 1rem;
+  border-radius: 16px;
+}
+body:has(.pedidos-lista) .modal-body input:focus,
+body:has(.pedidos-lista) .modal-body textarea:focus,
+body:has(.pedidos-lista) .modal-body select:focus {
+  background: var(--pastel-white);
+  border-color: var(--pastel-mint-deep);
+  box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.25);
+}
+body:has(.pedidos-lista) .modal-readonly {
+  background: rgba(233, 243, 242, 0.5);
+  color: var(--pastel-muted);
+  cursor: not-allowed;
+}
+
+/* Items del modal */
+body:has(.pedidos-lista) .modal-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+body:has(.pedidos-lista) .modal-items-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+body:has(.pedidos-lista) .modal-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--pastel-mint-soft);
+  border-radius: var(--radius-sm);
+}
+body:has(.pedidos-lista) .modal-item-nombre {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--pastel-ink);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body:has(.pedidos-lista) .modal-item-cantidad {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+body:has(.pedidos-lista) .modal-item-cantidad input {
+  width: 64px;
+  height: 36px;
+  text-align: center;
+  padding: 0 0.5rem;
+}
+
+body:has(.pedidos-lista) .modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* ---------- Header de entregas + filtro ---------- */
+body:has(.pedidos-lista) .entregas-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+body:has(.pedidos-lista) .filtro-vendedora {
+  width: 280px;
+  max-width: 100%;
+}
+body:has(.pedidos-lista) .filtro-vendedora label {
+  display: block;
+  margin-bottom: 0.4rem;
+  padding-left: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pastel-teal-text);
+}
+body:has(.pedidos-lista) .filtro-vendedora select {
+  width: 100%;
+  height: 42px;
+  padding: 0 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--pastel-teal-text);
+  background: var(--pastel-mint-soft);
+  border: 1.5px solid var(--pastel-border);
+  border-radius: var(--radius-pill);
+  outline: none;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+body:has(.pedidos-lista) .filtro-vendedora select:hover {
+  background: var(--pastel-mint);
+  border-color: var(--pastel-mint-deep);
+}
+body:has(.pedidos-lista) .filtro-vendedora select:focus {
+  background: var(--pastel-white);
+  border-color: var(--pastel-mint-deep);
+  box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.25);
+}
+
+@media (max-width: 639px) {
+  body:has(.pedidos-lista) .entregas-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  body:has(.pedidos-lista) .filtro-vendedora {
+    width: 100%;
+  }
 }
