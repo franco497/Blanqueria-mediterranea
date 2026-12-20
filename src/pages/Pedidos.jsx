@@ -346,7 +346,7 @@ export function Pedidos() {
               <button
                 className="btn-primary"
                 onClick={enviar}
-                disabled={enviando || seleccionados.length === 0}
+                disabled={enviando}
               >
                 {enviando ? "Enviando…" : "Enviar pedido"}
               </button>
