@@ -177,10 +177,13 @@ CREATE POLICY "items_insert" ON public.pedido_items
   ));
 
 -- ------------------------------------------------------------
--- 5. FUNCIÓN crear_pedido (descuenta stock atómicamente)
+-- 5. FUNCIÓN crear_pedido (descuenta stock y devuelve pedidoId + stocks)
 -- ------------------------------------------------------------
+-- Si la función existe con retorno uuid, hay que borrarla antes de cambiar el tipo de retorno.
+DROP FUNCTION IF EXISTS public.crear_pedido(text, jsonb);
+
 CREATE OR REPLACE FUNCTION public.crear_pedido(_nota text, _items jsonb)
-RETURNS uuid
+RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
@@ -192,6 +195,7 @@ DECLARE
   _cant int;
   _uid uuid := auth.uid();
   _nombre text;
+  _stocks jsonb := '[]'::jsonb;
 BEGIN
   IF _uid IS NULL THEN
     RAISE EXCEPTION 'No autenticado';
@@ -228,9 +232,17 @@ BEGIN
 
     INSERT INTO public.pedido_items (pedido_id, producto_id, nombre, precio, cantidad)
     VALUES (_pedido, _prod.id, _prod.nombre, _prod.precio, _cant);
+
+    _stocks := _stocks || jsonb_build_object(
+      'producto_id', _prod.id,
+      'stock_restante', _prod.stock - _cant
+    );
   END LOOP;
 
-  RETURN _pedido;
+  RETURN jsonb_build_object(
+    'pedidoId', _pedido,
+    'stocks', _stocks
+  );
 END;
 $$;
 
