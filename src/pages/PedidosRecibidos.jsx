@@ -95,6 +95,7 @@ export function PedidosRecibidos() {
     if (!editando) return;
     setGuardando(true);
     try {
+      // 1. Actualizar nota y estado del pedido
       const { error: pedidoError } = await supabase
         .from("pedidos")
         .update({
@@ -104,13 +105,17 @@ export function PedidosRecibidos() {
         .eq("id", editando.id);
       if (pedidoError) throw pedidoError;
 
-      for (const item of editando.items) {
-        const { error: itemError } = await supabase
-          .from("pedido_items")
-          .update({ cantidad: item.cantidad })
-          .eq("id", item.id);
-        if (itemError) throw itemError;
-      }
+      // 2. Actualizar cantidades con la RPC (ajusta stock por diferencia)
+      const items = editando.items.map((i) => ({
+        item_id: i.id,
+        cantidad: i.cantidad,
+      }));
+
+      const { data, error } = await supabase.rpc("actualizar_pedido", {
+        _pedido_id: editando.id,
+        _items: items,
+      });
+      if (error) throw error;
 
       setEditando(null);
       await cargar();
