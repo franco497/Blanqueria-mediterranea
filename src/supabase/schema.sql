@@ -104,10 +104,20 @@ CREATE TABLE IF NOT EXISTS public.pedidos (
   nota TEXT NOT NULL DEFAULT '',
   estado TEXT NOT NULL DEFAULT 'pendiente'
     CHECK (estado IN ('pendiente','preparado','entregado')),
+  total NUMERIC(12,2) NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 ALTER TABLE public.pedidos ADD COLUMN IF NOT EXISTS vendedora_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL;
+ALTER TABLE public.pedidos ADD COLUMN IF NOT EXISTS total NUMERIC(12,2) NOT NULL DEFAULT 0;
+
+-- Migrar el total de los pedidos existentes
+UPDATE public.pedidos p
+SET total = COALESCE((
+  SELECT SUM(cantidad * precio)
+  FROM public.pedido_items
+  WHERE pedido_id = p.id
+), 0);
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.pedidos TO authenticated;
 GRANT ALL ON public.pedidos TO service_role;
@@ -177,10 +187,12 @@ CREATE POLICY "items_insert" ON public.pedido_items
   ));
 
 -- ------------------------------------------------------------
--- 5. FUNCIÓN crear_pedido (descuenta stock atómicamente)
+-- 5. FUNCIÓN crear_pedido (descuenta stock y devuelve pedidoId + stocks)
 -- ------------------------------------------------------------
+DROP FUNCTION IF EXISTS public.crear_pedido(text, jsonb);
+
 CREATE OR REPLACE FUNCTION public.crear_pedido(_nota text, _items jsonb)
-RETURNS uuid
+RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
@@ -192,6 +204,8 @@ DECLARE
   _cant int;
   _uid uuid := auth.uid();
   _nombre text;
+  _stocks jsonb := '[]'::jsonb;
+  _total numeric := 0;
 BEGIN
   IF _uid IS NULL THEN
     RAISE EXCEPTION 'No autenticado';
@@ -228,9 +242,21 @@ BEGIN
 
     INSERT INTO public.pedido_items (pedido_id, producto_id, nombre, precio, cantidad)
     VALUES (_pedido, _prod.id, _prod.nombre, _prod.precio, _cant);
+
+    _total := _total + (_prod.precio * _cant);
+
+    _stocks := _stocks || jsonb_build_object(
+      'producto_id', _prod.id,
+      'stock_restante', _prod.stock - _cant
+    );
   END LOOP;
 
-  RETURN _pedido;
+  UPDATE public.pedidos SET total = _total WHERE id = _pedido;
+
+  RETURN jsonb_build_object(
+    'pedidoId', _pedido,
+    'stocks', _stocks
+  );
 END;
 $$;
 
@@ -238,7 +264,95 @@ REVOKE EXECUTE ON FUNCTION public.crear_pedido(text, jsonb) FROM anon;
 GRANT EXECUTE ON FUNCTION public.crear_pedido(text, jsonb) TO authenticated;
 
 -- ------------------------------------------------------------
--- 6. VENDEDORAS AUTORIZADAS (para hook Before User Created)
+-- 6. FUNCIÓN actualizar_pedido (edita cantidades y ajusta stock por diferencia)
+-- ------------------------------------------------------------
+DROP FUNCTION IF EXISTS public.actualizar_pedido(uuid, jsonb);
+
+CREATE OR REPLACE FUNCTION public.actualizar_pedido(
+  _pedido_id uuid,
+  _items jsonb
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  _item jsonb;
+  _item_id uuid;
+  _cant_nueva int;
+  _cant_vieja int;
+  _dif int;
+  _prod_id uuid;
+  _prod_nombre text;
+  _prod_stock int;
+  _total numeric;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pedidos WHERE id = _pedido_id) THEN
+    RAISE EXCEPTION 'Pedido no encontrado';
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND rol = 'admin') THEN
+    RAISE EXCEPTION 'Solo el admin puede editar pedidos';
+  END IF;
+
+  FOR _item IN SELECT * FROM jsonb_array_elements(_items) LOOP
+    _item_id := (_item->>'item_id')::uuid;
+    _cant_nueva := (_item->>'cantidad')::int;
+
+    IF _cant_nueva IS NULL OR _cant_nueva < 0 THEN
+      RAISE EXCEPTION 'Cantidad inválida';
+    END IF;
+
+    SELECT cantidad, producto_id INTO _cant_vieja, _prod_id
+    FROM pedido_items
+    WHERE id = _item_id AND pedido_id = _pedido_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Item no encontrado en el pedido';
+    END IF;
+
+    _dif := _cant_nueva - _cant_vieja;
+
+    IF _dif > 0 AND _prod_id IS NOT NULL THEN
+      SELECT nombre, stock INTO _prod_nombre, _prod_stock
+      FROM productos WHERE id = _prod_id FOR UPDATE;
+
+      IF _prod_stock < _dif THEN
+        RAISE EXCEPTION 'No hay stock suficiente de "%": quedan %', _prod_nombre, _prod_stock;
+      END IF;
+
+      UPDATE productos SET stock = stock - _dif, updated_at = now()
+      WHERE id = _prod_id;
+    END IF;
+
+    IF _dif < 0 AND _prod_id IS NOT NULL THEN
+      UPDATE productos SET stock = stock + ABS(_dif), updated_at = now()
+      WHERE id = _prod_id;
+    END IF;
+
+    IF _cant_nueva = 0 THEN
+      DELETE FROM pedido_items WHERE id = _item_id;
+    ELSE
+      UPDATE pedido_items SET cantidad = _cant_nueva WHERE id = _item_id;
+    END IF;
+  END LOOP;
+
+  SELECT COALESCE(SUM(cantidad * precio), 0) INTO _total
+  FROM pedido_items WHERE pedido_id = _pedido_id;
+
+  UPDATE pedidos SET total = _total WHERE id = _pedido_id;
+
+  RETURN jsonb_build_object('ok', true, 'total', _total);
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.actualizar_pedido(uuid, jsonb) FROM anon;
+GRANT EXECUTE ON FUNCTION public.actualizar_pedido(uuid, jsonb) TO authenticated;
+
+-- ------------------------------------------------------------
+-- 7. VENDEDORAS AUTORIZADAS (para hook Before User Created)
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.vendedoras_autorizadas (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -288,7 +402,7 @@ END;
 $$;
 
 -- ------------------------------------------------------------
--- 7. STORAGE (bucket productos)
+-- 8. STORAGE (bucket productos)
 -- ------------------------------------------------------------
 -- El bucket se crea desde el Dashboard (Storage → New bucket → "productos", público)
 -- Estas políticas asumen que el bucket ya existe.
@@ -333,15 +447,58 @@ CREATE POLICY "permitir_delete_productos" ON storage.objects
   FOR DELETE TO authenticated USING (bucket_id = 'productos');
 
 -- ------------------------------------------------------------
--- 8. LIMPIEZA: tabla vendedoras obsoleta (migrada a profiles)
+-- 9. LIMPIEZA: tabla vendedoras obsoleta (migrada a profiles)
 -- ------------------------------------------------------------
 DROP TABLE IF EXISTS public.vendedoras;
 
 -- ------------------------------------------------------------
--- 9. NOTA: Creación del bucket productos
+-- 10. NOTA: Creación del bucket productos
 -- ------------------------------------------------------------
 -- El bucket se crea desde el Dashboard (Storage → New bucket → "productos", público).
 -- O por SQL:
 -- INSERT INTO storage.buckets (id, name, public)
 -- VALUES ('productos', 'productos', true)
 -- ON CONFLICT (id) DO NOTHING;
+
+DROP FUNCTION IF EXISTS public.cancelar_pedido(uuid);
+
+CREATE OR REPLACE FUNCTION public.cancelar_pedido(_pedido_id uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  _item record;
+  _devueltos int := 0;
+BEGIN
+  -- Verificar que el pedido existe
+  IF NOT EXISTS (SELECT 1 FROM pedidos WHERE id = _pedido_id) THEN
+    RAISE EXCEPTION 'Pedido no encontrado';
+  END IF;
+
+  -- Verificar que el usuario es admin
+  IF NOT EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND rol = 'admin') THEN
+    RAISE EXCEPTION 'Solo el admin puede cancelar pedidos';
+  END IF;
+
+  -- Recorrer los items y devolver stock
+  FOR _item IN
+    SELECT producto_id, cantidad FROM pedido_items WHERE pedido_id = _pedido_id
+  LOOP
+    IF _item.producto_id IS NOT NULL THEN
+      UPDATE productos SET stock = stock + _item.cantidad, updated_at = now()
+      WHERE id = _item.producto_id;
+      _devueltos := _devueltos + 1;
+    END IF;
+  END LOOP;
+
+  -- Eliminar el pedido (los items se borran por CASCADE)
+  DELETE FROM pedidos WHERE id = _pedido_id;
+
+  RETURN jsonb_build_object('ok', true, 'productosDevueltos', _devueltos);
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.cancelar_pedido(uuid) FROM anon;
+GRANT EXECUTE ON FUNCTION public.cancelar_pedido(uuid) TO authenticated;

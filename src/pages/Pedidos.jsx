@@ -41,13 +41,11 @@ export function Pedidos() {
     })();
   }, [rol]);
 
-  // Categorías únicas ordenadas alfabéticamente
   const categorias = useMemo(() => {
     const set = new Set(productos.map((p) => p.categoria || "Sin categoría"));
     return [...set].sort();
   }, [productos]);
 
-  // Productos filtrados por categoría seleccionada
   const productosFiltrados = useMemo(() => {
     if (categoriaFiltro === "todas") return productos;
     return productos.filter(
@@ -55,7 +53,6 @@ export function Pedidos() {
     );
   }, [productos, categoriaFiltro]);
 
-  // Paginación sobre los productos filtrados
   const {
     currentPage,
     totalPages,
@@ -114,7 +111,6 @@ export function Pedidos() {
       });
       if (error) throw error;
 
-      // Armar texto para WhatsApp
       const lineas = seleccionados.map(
         (p) => `• ${cantidades[p.id]} × ${p.nombre}`,
       );
@@ -134,7 +130,6 @@ export function Pedidos() {
       setCantidades({});
       setNota("");
 
-      // Recargar catálogo para reflejar el stock actualizado
       const actualizados = await listarProductos();
       setProductos(actualizados);
     } catch (err) {
@@ -181,7 +176,6 @@ export function Pedidos() {
 
         <div className="pedidos-grid">
           <section>
-            {/* Filtro por categoría */}
             <div className="filtro-categoria">
               <label htmlFor="categoria-filtro">Filtrar por categoría</label>
               <select
@@ -253,7 +247,6 @@ export function Pedidos() {
                   })}
                 </ul>
 
-                {/* Paginador */}
                 {totalPages > 1 ? (
                   <div className="pagination">
                     <button
@@ -288,18 +281,42 @@ export function Pedidos() {
               <p className="muted small">Todavía no elegiste productos.</p>
             ) : (
               <ul className="cart-list">
-                {seleccionados.map((p) => (
-                  <li key={p.id} className="cart-item">
-                    <span>
-                      {cantidades[p.id]} × {p.nombre}
-                    </span>
-                    <span className="muted">
-                      {formatearPrecio(
-                        Number(p.precio) * (cantidades[p.id] ?? 0),
-                      )}
-                    </span>
-                  </li>
-                ))}
+                {seleccionados.map((p) => {
+                  const cant = cantidades[p.id] ?? 0;
+                  const sinStock = p.stock <= 0;
+                  return (
+                    <li key={p.id} className="cart-item">
+                      <div className="cart-item-info">
+                        <span className="cart-item-nombre">{p.nombre}</span>
+                        <span className="muted small">
+                          {formatearPrecio(Number(p.precio))} c/u
+                        </span>
+                      </div>
+                      <div className="cart-item-controls">
+                        <button
+                          type="button"
+                          className="btn-secondary btn-sm"
+                          onClick={() => cambiar(p.id, -1)}
+                          disabled={cant <= 0}
+                        >
+                          −
+                        </button>
+                        <span className="qty-value">{cant}</span>
+                        <button
+                          type="button"
+                          className="btn-secondary btn-sm"
+                          onClick={() => cambiar(p.id, 1)}
+                          disabled={sinStock || cant >= p.stock}
+                        >
+                          +
+                        </button>
+                      </div>
+                      <span className="cart-item-subtotal">
+                        {formatearPrecio(Number(p.precio) * cant)}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             )}
 
@@ -329,7 +346,7 @@ export function Pedidos() {
               <button
                 className="btn-primary"
                 onClick={enviar}
-                disabled={enviando || seleccionados.length === 0}
+                disabled={enviando}
               >
                 {enviando ? "Enviando…" : "Enviar pedido"}
               </button>
