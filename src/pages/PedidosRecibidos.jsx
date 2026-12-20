@@ -129,14 +129,20 @@ export function PedidosRecibidos() {
   }
 
   async function borrar(id) {
-    if (!confirm("¿Borrar este pedido? Esta acción no se puede deshacer."))
+    if (!confirm("¿Borrar este pedido? El stock se devolverá a los productos."))
       return;
     try {
-      const { error } = await supabase.from("pedidos").delete().eq("id", id);
+      const { data, error } = await supabase.rpc("cancelar_pedido", {
+        _pedido_id: id,
+      });
       if (error) throw error;
       setPedidos((prev) => prev.filter((p) => p.id !== id));
-      setMensaje({ tipo: "ok", texto: "Pedido borrado." });
+      setMensaje({
+        tipo: "ok",
+        texto: `Pedido borrado. Stock devuelto a ${data.productosDevueltos} productos.`,
+      });
     } catch (e) {
+      console.error(e);
       setMensaje({ tipo: "error", texto: e.message });
     }
   }

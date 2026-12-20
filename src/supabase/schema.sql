@@ -459,3 +459,46 @@ DROP TABLE IF EXISTS public.vendedoras;
 -- INSERT INTO storage.buckets (id, name, public)
 -- VALUES ('productos', 'productos', true)
 -- ON CONFLICT (id) DO NOTHING;
+
+DROP FUNCTION IF EXISTS public.cancelar_pedido(uuid);
+
+CREATE OR REPLACE FUNCTION public.cancelar_pedido(_pedido_id uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  _item record;
+  _devueltos int := 0;
+BEGIN
+  -- Verificar que el pedido existe
+  IF NOT EXISTS (SELECT 1 FROM pedidos WHERE id = _pedido_id) THEN
+    RAISE EXCEPTION 'Pedido no encontrado';
+  END IF;
+
+  -- Verificar que el usuario es admin
+  IF NOT EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND rol = 'admin') THEN
+    RAISE EXCEPTION 'Solo el admin puede cancelar pedidos';
+  END IF;
+
+  -- Recorrer los items y devolver stock
+  FOR _item IN
+    SELECT producto_id, cantidad FROM pedido_items WHERE pedido_id = _pedido_id
+  LOOP
+    IF _item.producto_id IS NOT NULL THEN
+      UPDATE productos SET stock = stock + _item.cantidad, updated_at = now()
+      WHERE id = _item.producto_id;
+      _devueltos := _devueltos + 1;
+    END IF;
+  END LOOP;
+
+  -- Eliminar el pedido (los items se borran por CASCADE)
+  DELETE FROM pedidos WHERE id = _pedido_id;
+
+  RETURN jsonb_build_object('ok', true, 'productosDevueltos', _devueltos);
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.cancelar_pedido(uuid) FROM anon;
+GRANT EXECUTE ON FUNCTION public.cancelar_pedido(uuid) TO authenticated;
