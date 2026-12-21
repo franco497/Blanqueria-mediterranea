@@ -117,7 +117,7 @@ export function Equipo() {
         <BackButton label="Volver" to="/panel" />
         <h1 className="page-title">Equipo</h1>
         <p className="page-subtitle">
-          Cargá a tus vendedoras para que puedan hacer pedidos.
+          Cargá a tus equipos para que puedan hacer pedidos.
         </p>
 
         <div className="equipo-grid">
@@ -169,7 +169,7 @@ export function Equipo() {
           </section>
 
           <section>
-            <h2 className="section-title">Equipo</h2>
+           {/*  <h2 className="section-title">Equipo</h2> */}
 
             {/* Filtro por estado */}
             <div className="filtro-estado">
