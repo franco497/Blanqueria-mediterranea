@@ -43,7 +43,7 @@ export function ModalEditarVendedora({ vendedora, onClose, onGuardado }) {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2 className="modal-title">Editar vendedor/a</h2>
+          <h2 className="modal-title">Editar equipo</h2>
           <button className="modal-close" onClick={onClose} aria-label="Cerrar">
             ✕
           </button>

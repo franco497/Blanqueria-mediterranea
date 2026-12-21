@@ -291,13 +291,13 @@ export function PedidosRecibidos() {
               </p>
             </div>
             <div className="filtro-vendedora">
-              <label htmlFor="filtro-vendedora">Filtrar por vendedor/a</label>
+              <label htmlFor="filtro-vendedora">Filtrar por equipo</label>
               <select
                 id="filtro-vendedora"
                 value={filtroVendedora}
                 onChange={(e) => setFiltroVendedora(e.target.value)}
               >
-                <option value="todas">Todos los vendedores/as</option>
+                <option value="todas">Todos los equipos</option>
                 {vendedorasEntregados.map((v) => (
                   <option key={v} value={v}>
                     {v}

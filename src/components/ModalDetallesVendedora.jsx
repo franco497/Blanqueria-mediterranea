@@ -15,7 +15,7 @@ export function ModalDetallesVendedora({ vendedora, onClose }) {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2 className="modal-title">Detalles del vendedor/a</h2>
+          <h2 className="modal-title">Detalles del equipo</h2>
           <button className="modal-close" onClick={onClose} aria-label="Cerrar">
             ✕
           </button>

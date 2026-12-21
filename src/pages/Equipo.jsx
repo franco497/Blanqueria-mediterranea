@@ -122,7 +122,7 @@ export function Equipo() {
 
         <div className="equipo-grid">
           <section className="card">
-            <h2 className="card-title">Nuevo vendedor/a</h2>
+            <h2 className="card-title">Nuevo equipo</h2>
             <br />
             <form className="stack" onSubmit={crearVendedora}>
               <div className="form-field">
@@ -169,7 +169,7 @@ export function Equipo() {
           </section>
 
           <section>
-            <h2 className="section-title">Vendedor/a</h2>
+            <h2 className="section-title">Equipo</h2>
 
             {/* Filtro por estado */}
             <div className="filtro-estado">
