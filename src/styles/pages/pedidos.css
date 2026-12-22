@@ -4,12 +4,27 @@
 html:has(.pedidos-grid) {
   background: var(--pastel-bg-solid);
 }
+
 body:has(.pedidos-grid) {
-  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--pastel-bg);
   background-attachment: fixed;
+  background-size: cover;
 }
-body:has(.pedidos-grid)::before {
+
+/* Contenedor de página con la imagen de fondo */
+body:has(.pedidos-grid) .pedidos-page {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--pastel-bg);
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+/* Imagen de marca de agua en el contenedor de página */
+body:has(.pedidos-grid) .pedidos-page::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -22,13 +37,23 @@ body:has(.pedidos-grid)::before {
   mix-blend-mode: multiply;
   pointer-events: none;
 }
+
 body:has(.pedidos-grid) #root {
   position: relative;
   z-index: 1;
 }
+
 body:has(.pedidos-grid) .app-layout {
   background: transparent;
 }
+
+body:has(.pedidos-grid) .pedidos-page > .app-layout {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  background: transparent;
+}
+
 body:has(.pedidos-grid) .app-header {
   background: rgba(255, 255, 255, 0.6);
   backdrop-filter: blur(10px);
@@ -221,40 +246,11 @@ body:has(.pedidos-grid) .cart-list {
 }
 body:has(.pedidos-grid) .cart-item {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  justify-content: space-between;
   gap: var(--space-2);
   padding: var(--space-3);
   background: var(--pastel-mint-soft);
   border-radius: var(--radius-sm);
-}
-body:has(.pedidos-grid) .cart-item-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  flex: 1;
-  min-width: 0;
-}
-body:has(.pedidos-grid) .cart-item-nombre {
-  font-weight: 600;
-  color: var(--pastel-ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-body:has(.pedidos-grid) .cart-item-controls {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-shrink: 0;
-}
-body:has(.pedidos-grid) .cart-item-subtotal {
-  font-weight: 600;
-  color: #3f6661;
-  white-space: nowrap;
-  flex-shrink: 0;
-  min-width: 70px;
-  text-align: right;
 }
 body:has(.pedidos-grid) .cart-total {
   display: flex;
@@ -270,6 +266,14 @@ body:has(.pedidos-grid) .cart-actions {
 }
 body:has(.pedidos-grid) .cart-actions .btn-primary {
   flex: 1;
+}
+
+/* Header del carrito con botón Editar */
+body:has(.pedidos-grid) .cart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 /* Aviso de WhatsApp */
@@ -326,19 +330,6 @@ body:has(.pedidos-grid) .pagination-info {
 body:has(.pedidos-grid) .pagination .btn-outline:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-/* ---------- Header del carrito con botón Editar ---------- */
-body:has(.pedidos-grid) .cart-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
-}
-body:has(.pedidos-grid) .cart-item {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
 }
 
 /* ---------- Modal de edición del carrito ---------- */
