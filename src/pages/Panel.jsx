@@ -3,9 +3,26 @@ import { useAuth } from "../hooks/useAuth";
 import { Footer } from "../components/Footer";
 
 const opciones = [
-  { to: "/mercaderia", titulo: "Mercadería", detalle: "Cargá, modificá y borrá productos." },
-  { to: "/pedidos-recibidos", titulo: "Pedidos recibidos", detalle: "Vé los pedidos y marcá su estado." },
-  { to: "/equipo", titulo: "Equipo", detalle: "Cargá y gestioná a las vendedoras." },
+  {
+    to: "/mercaderia",
+    titulo: "Mercadería",
+    detalle: "Cargá, modificá y borrá productos.",
+  },
+  {
+    to: "/pedidos-recibidos",
+    titulo: "Pedidos recibidos",
+    detalle: "Visualiza los pedidos y marcá su estado.",
+  },
+  {
+    to: "/equipo",
+    titulo: "Equipo",
+    detalle: "Visualiza, cargá y gestioná a los equipos.",
+  },
+  {
+    to: "/stock",
+    titulo: "Stock",
+    detalle: "Visualizá y ajustá el stock de los productos.",
+  },
 ];
 
 export function Panel() {
@@ -18,7 +35,9 @@ export function Panel() {
           <p className="brand-small">Blanquería</p>
           <h2 className="brand-title">Mediterránea</h2>
         </div>
-        <button className="btn-outline" onClick={signOut}>Salir</button>
+        <button className="btn-outline" onClick={signOut}>
+          Salir
+        </button>
       </header>
       <main className="page-content">
         <h1 className="page-title">Hola, {profile?.nombre || "Clarisa"}</h1>
@@ -34,7 +53,7 @@ export function Panel() {
           ))}
         </div>
       </main>
-       <Footer />
+      <Footer />
     </div>
   );
 }

@@ -1,0 +1,446 @@
+/* src/styles/pages/stock.css */
+
+/* Fondo pastel + marca de agua */
+html:has(.stock-page) {
+  background: var(--pastel-bg-solid);
+}
+
+body:has(.stock-page) {
+  min-height: 100dvh;
+  background: var(--pastel-bg);
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+body:has(.stock-page) .stock-page {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--pastel-bg);
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+body:has(.stock-page) .stock-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url("/login-hero.jpg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: min(720px, 80vw);
+  opacity: 0.1;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+body:has(.stock-page) #root {
+  position: relative;
+  z-index: 1;
+}
+
+body:has(.stock-page) .app-layout {
+  background: transparent;
+}
+
+body:has(.stock-page) .stock-page > .app-layout {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  background: transparent;
+}
+
+body:has(.stock-page) .app-header {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--pastel-border);
+}
+body:has(.stock-page) .app-header .brand-small {
+  color: var(--pastel-mint-deep) !important;
+}
+body:has(.stock-page) h2.brand-title {
+  color: var(--pastel-teal-text) !important;
+}
+body:has(.stock-page) h1.page-title {
+  color: var(--pastel-teal-text) !important;
+  letter-spacing: -0.02em;
+}
+body:has(.stock-page) .page-subtitle {
+  color: var(--pastel-muted);
+}
+
+/* ---------- Resumen de stock (badges) ---------- */
+body:has(.stock-page) .stock-resumen {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+body:has(.stock-page) .stock-badge {
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+body:has(.stock-page) .stock-badge--ok {
+  background: #e6f3ec;
+  color: #3f7a5c;
+  border: 1px solid #c3e0d0;
+}
+body:has(.stock-page) .stock-badge--bajo {
+  background: #fdf3d8;
+  color: #8a6d1f;
+  border: 1px solid #f0dca8;
+}
+body:has(.stock-page) .stock-badge--agotado {
+  background: var(--pastel-danger-soft);
+  color: #a85555;
+  border: 1px solid var(--pastel-danger-border);
+}
+
+/* ---------- Filtros ---------- */
+body:has(.stock-page) .stock-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  align-items: flex-end;
+}
+body:has(.stock-page) .stock-filtro-busqueda {
+  flex: 1;
+  min-width: 220px;
+}
+body:has(.stock-page) .stock-filtro-busqueda label,
+body:has(.stock-page) .filtro-categoria label {
+  display: block;
+  margin-bottom: 0.4rem;
+  padding-left: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pastel-teal-text);
+}
+body:has(.stock-page) .stock-filtro-busqueda input {
+  width: 100%;
+  height: 42px;
+  padding: 0 1rem;
+  font-size: 0.9rem;
+  color: var(--pastel-ink);
+  background: var(--pastel-mint-soft);
+  border: 1.5px solid var(--pastel-border);
+  border-radius: var(--radius-pill);
+  outline: none;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+body:has(.stock-page) .stock-filtro-busqueda input:focus {
+  background: var(--pastel-white);
+  border-color: var(--pastel-mint-deep);
+  box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.25);
+}
+body:has(.stock-page) .filtro-categoria {
+  width: 240px;
+  max-width: 100%;
+}
+body:has(.stock-page) .filtro-categoria select {
+  width: 100%;
+  height: 42px;
+  padding: 0 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--pastel-teal-text);
+  background: var(--pastel-mint-soft);
+  border: 1.5px solid var(--pastel-border);
+  border-radius: var(--radius-pill);
+  outline: none;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+body:has(.stock-page) .filtro-categoria select:hover {
+  background: var(--pastel-mint);
+  border-color: var(--pastel-mint-deep);
+}
+body:has(.stock-page) .filtro-categoria select:focus {
+  background: var(--pastel-white);
+  border-color: var(--pastel-mint-deep);
+  box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.25);
+}
+@media (max-width: 639px) {
+  body:has(.stock-page) .filtro-categoria {
+    width: 100%;
+  }
+}
+
+/* ---------- Contador ---------- */
+body:has(.stock-page) .stock-contador {
+  margin-bottom: var(--space-4);
+}
+
+/* ---------- Tabla (desktop) ---------- */
+body:has(.stock-page) .stock-tabla-wrapper {
+  overflow-x: auto;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--pastel-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pastel);
+}
+body:has(.stock-page) .stock-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+  font-size: 0.9rem;
+}
+body:has(.stock-page) .stock-tabla,
+body:has(.stock-page) .stock-tabla *,
+body:has(.stock-page) .stock-tabla *::before,
+body:has(.stock-page) .stock-tabla *::after {
+  box-sizing: border-box;
+}
+body:has(.stock-page) .stock-tabla thead {
+  background: rgba(233, 243, 242, 0.9);
+}
+body:has(.stock-page) .stock-tabla th {
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pastel-teal-text);
+  border-bottom: 1px solid var(--pastel-border);
+}
+body:has(.stock-page) .stock-tabla td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--pastel-border);
+  color: var(--pastel-ink);
+}
+body:has(.stock-page) .stock-tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+body:has(.stock-page) .stock-tabla tbody tr:hover {
+  background: rgba(233, 243, 242, 0.5);
+}
+
+/* Anchos de columna: Producto 40% | Categoría 15% | Stock 12% | Estado 18% | Acciones 15% */
+body:has(.stock-page) .stock-tabla th:nth-child(1),
+body:has(.stock-page) .stock-tabla td:nth-child(1) {
+  width: 40%;
+  text-align: left;
+}
+body:has(.stock-page) .stock-tabla th:nth-child(2),
+body:has(.stock-page) .stock-tabla td:nth-child(2) {
+  width: 15%;
+  text-align: left;
+}
+body:has(.stock-page) .stock-tabla th.stock-col-stock,
+body:has(.stock-page) .stock-tabla td.stock-col-stock {
+  width: 12%;
+  text-align: center;
+  font-weight: 700;
+}
+body:has(.stock-page) .stock-tabla th.stock-col-estado,
+body:has(.stock-page) .stock-tabla td.stock-col-estado {
+  width: 18%;
+  text-align: center;
+}
+body:has(.stock-page) .stock-tabla th.stock-col-acciones,
+body:has(.stock-page) .stock-tabla td.stock-col-acciones {
+  width: 15%;
+  min-width: 100px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+body:has(.stock-page) .stock-col-nombre {
+  font-weight: 600;
+}
+
+/* Colores de stock */
+body:has(.stock-page) .stock-stock--ok {
+  color: #3f7a5c;
+}
+body:has(.stock-page) .stock-stock--bajo {
+  color: #8a6d1f;
+}
+body:has(.stock-page) .stock-stock--agotado {
+  color: #a85555;
+}
+
+/* ---------- Badges de estado (en la tabla) ---------- */
+body:has(.stock-page) .stock-badge--ok,
+body:has(.stock-page) .stock-badge--bajo,
+body:has(.stock-page) .stock-badge--agotado {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+body:has(.stock-page) .stock-badge--ok {
+  background: #e6f3ec;
+  color: #3f7a5c;
+}
+body:has(.stock-page) .stock-badge--bajo {
+  background: #fdf3d8;
+  color: #8a6d1f;
+}
+body:has(.stock-page) .stock-badge--agotado {
+  background: var(--pastel-danger-soft);
+  color: #a85555;
+}
+
+/* Botón "Ajustar" en la tabla */
+body:has(.stock-page) .stock-tabla td.stock-col-acciones .btn-secondary {
+  height: 32px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Paginador ---------- */
+body:has(.stock-page) .pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--pastel-border);
+}
+body:has(.stock-page) .pagination-info {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--pastel-teal-text);
+  min-width: 100px;
+  text-align: center;
+}
+body:has(.stock-page) .pagination .btn-outline:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------- Modal de ajuste ---------- */
+body:has(.stock-page) .modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(43, 47, 51, 0.5);
+  backdrop-filter: blur(4px);
+  padding: var(--space-4);
+}
+body:has(.stock-page) .modal-content {
+  width: 100%;
+  max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--pastel-white);
+  border: 1px solid var(--pastel-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pastel);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+body:has(.stock-page) .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+body:has(.stock-page) .modal-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--pastel-teal-text);
+}
+body:has(.stock-page) .modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 1rem;
+  color: var(--pastel-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+body:has(.stock-page) .modal-close:hover {
+  background: var(--pastel-mint-soft);
+  color: var(--pastel-ink);
+}
+body:has(.stock-page) .modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+body:has(.stock-page) .modal-field {
+  font-size: 0.9rem;
+  color: var(--pastel-ink);
+  padding: var(--space-3);
+  background: var(--pastel-mint-soft);
+  border-radius: var(--radius-sm);
+  margin: 0;
+}
+body:has(.stock-page) .modal-field strong {
+  color: var(--pastel-teal-text);
+  font-weight: 600;
+  margin-right: 0.5rem;
+}
+body:has(.stock-page) .modal-body .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+body:has(.stock-page) .modal-body label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pastel-teal-text);
+  padding-left: 0.4rem;
+}
+body:has(.stock-page) .modal-body input {
+  width: 100%;
+  height: 42px;
+  padding: 0 1rem;
+  font-size: 0.95rem;
+  color: var(--pastel-ink);
+  background: var(--pastel-mint-soft);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-pill);
+  outline: none;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+body:has(.stock-page) .modal-body input:focus {
+  background: var(--pastel-white);
+  border-color: var(--pastel-mint-deep);
+  box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.25);
+}
+body:has(.stock-page) .modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

@@ -36,6 +36,7 @@ export function Mercaderia() {
   const [guardando, setGuardando] = useState(false);
   const [mensaje, setMensaje] = useState(null);
   const [categoriaFiltro, setCategoriaFiltro] = useState("todas");
+  const [busqueda, setBusqueda] = useState("");
   const formRef = useRef(null);
 
   async function cargar() {
@@ -64,11 +65,27 @@ export function Mercaderia() {
   const grupos = agruparPorCategoria(productos);
 
   const productosFiltrados = useMemo(() => {
-    if (categoriaFiltro === "todas") return productos;
-    return productos.filter(
-      (p) => (p.categoria || "Sin categoría") === categoriaFiltro,
-    );
-  }, [productos, categoriaFiltro]);
+    const termino = busqueda.trim().toLowerCase();
+
+    return productos.filter((p) => {
+      const matchCategoria =
+        categoriaFiltro === "todas" ||
+        (p.categoria || "Sin categoría") === categoriaFiltro;
+
+      if (!matchCategoria) return false;
+      if (!termino) return true;
+
+      const nombre = (p.nombre || "").toLowerCase();
+      const codigo = (p.codigo || "").toLowerCase();
+      const descripcion = (p.descripcion || "").toLowerCase();
+
+      return (
+        nombre.includes(termino) ||
+        codigo.includes(termino) ||
+        descripcion.includes(termino)
+      );
+    });
+  }, [productos, categoriaFiltro, busqueda]);
 
   const {
     currentPage,
@@ -350,22 +367,50 @@ export function Mercaderia() {
                 <p className="muted">Todavía no hay productos cargados.</p>
               ) : (
                 <div className="stack">
-                  <div className="filtro-categoria">
-                    <label htmlFor="categoria-filtro">
-                      Filtrar por categoría
-                    </label>
-                    <select
-                      id="categoria-filtro"
-                      value={categoriaFiltro}
-                      onChange={(e) => setCategoriaFiltro(e.target.value)}
-                    >
-                      <option value="todas">Todas las categorías</option>
-                      {categorias.map((cat) => (
-                        <option key={cat} value={cat}>
-                          {cat}
-                        </option>
-                      ))}
-                    </select>
+                  <div className="mercaderia-filtros">
+                    <div className="filtro-busqueda">
+                      <label htmlFor="busqueda-producto">Buscar producto</label>
+                      <div className="busqueda-input-wrap">
+                        <input
+                          id="busqueda-producto"
+                          name="filtro-mercaderia-q"
+                          type="text"
+                          value={busqueda}
+                          onChange={(e) => setBusqueda(e.target.value)}
+                          placeholder="Escribí nombre, código o descripción..."
+                          autoComplete="off"
+                          spellCheck={false}
+                        />
+                        {busqueda ? (
+                          <button
+                            type="button"
+                            className="busqueda-limpiar"
+                            onClick={() => setBusqueda("")}
+                            aria-label="Limpiar búsqueda"
+                          >
+                            ✕
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <div className="filtro-categoria">
+                      <label htmlFor="categoria-filtro">
+                        Filtrar por categoría
+                      </label>
+                      <select
+                        id="categoria-filtro"
+                        value={categoriaFiltro}
+                        onChange={(e) => setCategoriaFiltro(e.target.value)}
+                      >
+                        <option value="todas">Todas las categorías</option>
+                        {categorias.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
 
                   <h2 className="section-title">
@@ -376,7 +421,9 @@ export function Mercaderia() {
                   </h2>
 
                   {productosFiltrados.length === 0 ? (
-                    <p className="muted">No hay productos en esta categoría.</p>
+                    <p className="muted">
+                      No hay productos que coincidan con la búsqueda o categoría.
+                    </p>
                   ) : (
                     <>
                       <ul className="product-grid">
