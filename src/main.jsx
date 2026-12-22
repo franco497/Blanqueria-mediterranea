@@ -33,6 +33,7 @@ import "./styles/pages/mercaderia.css";
 import "./styles/pages/pedidos.css";
 import "./styles/pages/pedidos-recibidos.css";
 import "./styles/pages/equipo.css";
+import "./styles/pages/stock.css";
 
 // Utilities
 import "./styles/utilities/responsive.css";

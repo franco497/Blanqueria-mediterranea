@@ -163,7 +163,7 @@ export function Equipo() {
                 </p>
               )}
               <button type="submit" className="btn-primary" disabled={creando}>
-                {creando ? "Creando…" : "Crear vendedor/a"}
+                {creando ? "Creando…" : "Crear equipo"}
               </button>
             </form>
           </section>
