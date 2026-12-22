@@ -20,7 +20,7 @@ export function PedidosRecibidos() {
   const [pedidos, setPedidos] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [mensaje, setMensaje] = useState(null);
-  const [editando, setEditando] = useState(null); // {id, nota, estado, items}
+  const [editando, setEditando] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const [filtroVendedora, setFiltroVendedora] = useState("todas");
 
@@ -68,7 +68,7 @@ export function PedidosRecibidos() {
   function abrirEdicion(pedido) {
     setEditando({
       id: pedido.id,
-      vendedora: pedido.vendedora, // solo lectura
+      vendedora: pedido.vendedora,
       nota: pedido.nota ?? "",
       estado: pedido.estado,
       items: pedido.pedido_items.map((i) => ({
@@ -95,7 +95,6 @@ export function PedidosRecibidos() {
     if (!editando) return;
     setGuardando(true);
     try {
-      // 1. Actualizar nota y estado del pedido
       const { error: pedidoError } = await supabase
         .from("pedidos")
         .update({
@@ -105,7 +104,6 @@ export function PedidosRecibidos() {
         .eq("id", editando.id);
       if (pedidoError) throw pedidoError;
 
-      // 2. Actualizar cantidades con la RPC (ajusta stock por diferencia)
       const items = editando.items.map((i) => ({
         item_id: i.id,
         cantidad: i.cantidad,
@@ -147,25 +145,21 @@ export function PedidosRecibidos() {
     }
   }
 
-  // Pedidos pendientes (no entregados)
   const pendientes = useMemo(
     () => pedidos.filter((p) => p.estado !== "entregado"),
     [pedidos],
   );
 
-  // Pedidos entregados (base para el filtro)
   const entregados = useMemo(
     () => pedidos.filter((p) => p.estado === "entregado"),
     [pedidos],
   );
 
-  // Vendedoras únicas que tienen pedidos entregados
   const vendedorasEntregados = useMemo(() => {
     const set = new Set(entregados.map((p) => p.vendedora));
     return [...set].sort();
   }, [entregados]);
 
-  // Pedidos entregados filtrados por vendedora
   const entregadosFiltrados = useMemo(() => {
     if (filtroVendedora === "todas") return entregados;
     return entregados.filter((p) => p.vendedora === filtroVendedora);
@@ -174,280 +168,293 @@ export function PedidosRecibidos() {
   if (rol !== "admin") return null;
 
   return (
-    <div className="app-layout">
-      <header className="app-header">
-        <div>
-          <p className="brand-small">Blanquería</p>
-          <h2 className="brand-title">Mediterránea</h2>
-        </div>
-        <div className="header-actions">
-          <button className="btn-outline btn-sm" onClick={signOut}>
-            Salir
-          </button>
-        </div>
-      </header>
-
-      <main className="page-content">
-        <BackButton label="Volver" to="/panel" />
-        <h1 className="page-title">Pedidos recibidos</h1>
-        <p className="page-subtitle">
-          Pedidos enviados por las vendedoras, del más nuevo al más viejo.
-        </p>
-
-        {mensaje ? (
-          <p className={`form-msg form-msg-${mensaje.tipo}`}>{mensaje.texto}</p>
-        ) : null}
-
-        {isLoading ? (
-          <p className="muted">Cargando pedidos…</p>
-        ) : pendientes.length === 0 ? (
-          <p className="muted">No hay pedidos pendientes ni en preparación.</p>
-        ) : (
-          <ul className="pedidos-lista">
-            {pendientes.map((pedido) => {
-              const total = pedido.pedido_items.reduce(
-                (acc, i) => acc + Number(i.precio) * i.cantidad,
-                0,
-              );
-              return (
-                <li key={pedido.id} className="card pedido-card">
-                  <div className="pedido-head">
-                    <div>
-                      <h2 className="pedido-vendedora">{pedido.vendedora}</h2>
-                      <p className="muted small">
-                        {new Date(pedido.created_at).toLocaleString("es-AR")}
-                      </p>
-                    </div>
-                    <div className="pedido-acciones">
-                      <button
-                        className="btn-secondary btn-sm"
-                        onClick={() => abrirEdicion(pedido)}
-                      >
-                        Modificar
-                      </button>
-                      <button
-                        className="btn-danger btn-sm"
-                        onClick={() => borrar(pedido.id)}
-                      >
-                        Borrar
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="pedido-estados">
-                    {ESTADOS.map((estado) => {
-                      const activo = pedido.estado === estado;
-                      return (
-                        <button
-                          key={estado}
-                          className={`btn-sm ${activo ? "estado-activo" : "btn-outline"}`}
-                          style={
-                            activo
-                              ? { background: COLORES[estado], color: "#fff" }
-                              : undefined
-                          }
-                          onClick={() => cambiarEstado(pedido.id, estado)}
-                          disabled={activo}
-                        >
-                          {estado.charAt(0).toUpperCase() + estado.slice(1)}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <ul className="pedido-items">
-                    {pedido.pedido_items.map((item) => (
-                      <li key={item.id} className="pedido-item">
-                        <span>
-                          {item.cantidad} × {item.nombre}
-                        </span>
-                        <span className="muted">
-                          {formatearPrecio(Number(item.precio) * item.cantidad)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {pedido.nota ? (
-                    <p className="muted small">Nota: {pedido.nota}</p>
-                  ) : null}
-
-                  <p className="pedido-total">
-                    <span>Total</span>
-                    <span>{formatearPrecio(total)}</span>
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-
-        <section className="entregas-section">
-          <div className="entregas-header">
-            <div>
-              <h2 className="section-title">Registro de entregas</h2>
-              <p className="muted small">
-                Historial de pedidos entregados, del más reciente al más viejo.
-              </p>
-            </div>
-            <div className="filtro-vendedora">
-              <label htmlFor="filtro-vendedora">Filtrar por equipo</label>
-              <select
-                id="filtro-vendedora"
-                value={filtroVendedora}
-                onChange={(e) => setFiltroVendedora(e.target.value)}
-              >
-                <option value="todas">Todos los equipos</option>
-                {vendedorasEntregados.map((v) => (
-                  <option key={v} value={v}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-            </div>
+    <div className="pedidos-recibidos-page">
+      <div className="app-layout">
+        <header className="app-header">
+          <div>
+            <p className="brand-small">Blanquería</p>
+            <h2 className="brand-title">Mediterránea</h2>
           </div>
+          <div className="header-actions">
+            <button className="btn-outline btn-sm" onClick={signOut}>
+              Salir
+            </button>
+          </div>
+        </header>
 
-          {entregadosFiltrados.length === 0 ? (
+        <main className="page-content">
+          <BackButton label="Volver" to="/panel" />
+          <h1 className="page-title">Pedidos recibidos</h1>
+          <p className="page-subtitle">
+            Pedidos enviados por los equipos, del más nuevo al más viejo.
+          </p>
+
+          {mensaje ? (
+            <p className={`form-msg form-msg-${mensaje.tipo}`}>
+              {mensaje.texto}
+            </p>
+          ) : null}
+
+          {isLoading ? (
+            <p className="muted">Cargando pedidos…</p>
+          ) : pendientes.length === 0 ? (
             <p className="muted">
-              {filtroVendedora === "todas"
-                ? "Todavía no hay entregas registradas."
-                : `No hay entregas de "${filtroVendedora}".`}
+              No hay pedidos pendientes ni en preparación.
             </p>
           ) : (
             <ul className="pedidos-lista">
-              {entregadosFiltrados.map((pedido) => {
+              {pendientes.map((pedido) => {
                 const total = pedido.pedido_items.reduce(
                   (acc, i) => acc + Number(i.precio) * i.cantidad,
                   0,
                 );
                 return (
-                  <li key={pedido.id} className="card pedido-card entregado">
+                  <li key={pedido.id} className="card pedido-card">
                     <div className="pedido-head">
                       <div>
-                        <h3 className="pedido-vendedora">{pedido.vendedora}</h3>
+                        <h2 className="pedido-vendedora">{pedido.vendedora}</h2>
                         <p className="muted small">
-                          Entregado ·{" "}
                           {new Date(pedido.created_at).toLocaleString("es-AR")}
                         </p>
                       </div>
-                      <span className="pedido-total-inline">
-                        {formatearPrecio(total)}
-                      </span>
+                      <div className="pedido-acciones">
+                        <button
+                          className="btn-secondary btn-sm"
+                          onClick={() => abrirEdicion(pedido)}
+                        >
+                          Modificar
+                        </button>
+                        <button
+                          className="btn-danger btn-sm"
+                          onClick={() => borrar(pedido.id)}
+                        >
+                          Borrar
+                        </button>
+                      </div>
                     </div>
-                    <p className="muted small">
-                      {pedido.pedido_items
-                        .map((i) => `${i.cantidad} × ${i.nombre}`)
-                        .join(", ")}
-                    </p>
+
+                    <div className="pedido-estados">
+                      {ESTADOS.map((estado) => {
+                        const activo = pedido.estado === estado;
+                        return (
+                          <button
+                            key={estado}
+                            className={`btn-sm ${activo ? "estado-activo" : "btn-outline"}`}
+                            style={
+                              activo
+                                ? { background: COLORES[estado], color: "#fff" }
+                                : undefined
+                            }
+                            onClick={() => cambiarEstado(pedido.id, estado)}
+                            disabled={activo}
+                          >
+                            {estado.charAt(0).toUpperCase() + estado.slice(1)}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <ul className="pedido-items">
+                      {pedido.pedido_items.map((item) => (
+                        <li key={item.id} className="pedido-item">
+                          <span>
+                            {item.cantidad} × {item.nombre}
+                          </span>
+                          <span className="muted">
+                            {formatearPrecio(
+                              Number(item.precio) * item.cantidad,
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+
                     {pedido.nota ? (
                       <p className="muted small">Nota: {pedido.nota}</p>
                     ) : null}
+
+                    <p className="pedido-total">
+                      <span>Total</span>
+                      <span>{formatearPrecio(total)}</span>
+                    </p>
                   </li>
                 );
               })}
             </ul>
           )}
-        </section>
-      </main>
-      <Footer />
 
-      {/* Modal de edición del pedido */}
-      {editando ? (
-        <div className="modal-overlay" onClick={() => setEditando(null)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2 className="modal-title">Editar pedido</h2>
-              <button
-                className="modal-close"
-                onClick={() => setEditando(null)}
-                aria-label="Cerrar"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="modal-body">
-              <div className="form-field">
-                <label>Vendedora</label>
-                <input
-                  value={editando.vendedora}
-                  disabled
-                  className="modal-readonly"
-                />
+          <section className="entregas-section">
+            <div className="entregas-header">
+              <div>
+                <h2 className="section-title">Registro de entregas</h2>
+                <p className="muted small">
+                  Historial de pedidos entregados, del más reciente al más
+                  viejo.
+                </p>
               </div>
-
-              <div className="form-field">
-                <label htmlFor="edit-nota">Nota</label>
-                <textarea
-                  id="edit-nota"
-                  rows={2}
-                  value={editando.nota}
-                  onChange={(e) =>
-                    setEditando({ ...editando, nota: e.target.value })
-                  }
-                  placeholder="Nota del pedido"
-                />
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="edit-estado">Estado</label>
+              <div className="filtro-vendedora">
+                <label htmlFor="filtro-vendedora">Filtrar por equipo</label>
                 <select
-                  id="edit-estado"
-                  value={editando.estado}
-                  onChange={(e) =>
-                    setEditando({ ...editando, estado: e.target.value })
-                  }
+                  id="filtro-vendedora"
+                  value={filtroVendedora}
+                  onChange={(e) => setFiltroVendedora(e.target.value)}
                 >
-                  <option value="pendiente">Pendiente</option>
-                  <option value="preparado">Preparado</option>
-                  <option value="entregado">Entregado</option>
+                  <option value="todas">Todos los equipos</option>
+                  {vendedorasEntregados.map((v) => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
                 </select>
               </div>
+            </div>
 
-              <div className="modal-items">
-                <label>Productos</label>
-                <ul className="modal-items-list">
-                  {editando.items.map((item) => (
-                    <li key={item.id} className="modal-item">
-                      <span className="modal-item-nombre">{item.nombre}</span>
-                      <div className="modal-item-cantidad">
-                        <input
-                          type="number"
-                          min="1"
-                          value={item.cantidad}
-                          onChange={(e) =>
-                            cambiarCantidadItem(item.id, e.target.value)
-                          }
-                        />
-                        <span className="muted small">
-                          × {formatearPrecio(item.precio)}
+            {entregadosFiltrados.length === 0 ? (
+              <p className="muted">
+                {filtroVendedora === "todas"
+                  ? "Todavía no hay entregas registradas."
+                  : `No hay entregas de "${filtroVendedora}".`}
+              </p>
+            ) : (
+              <ul className="pedidos-lista">
+                {entregadosFiltrados.map((pedido) => {
+                  const total = pedido.pedido_items.reduce(
+                    (acc, i) => acc + Number(i.precio) * i.cantidad,
+                    0,
+                  );
+                  return (
+                    <li key={pedido.id} className="card pedido-card entregado">
+                      <div className="pedido-head">
+                        <div>
+                          <h3 className="pedido-vendedora">
+                            {pedido.vendedora}
+                          </h3>
+                          <p className="muted small">
+                            Entregado ·{" "}
+                            {new Date(pedido.created_at).toLocaleString(
+                              "es-AR",
+                            )}
+                          </p>
+                        </div>
+                        <span className="pedido-total-inline">
+                          {formatearPrecio(total)}
                         </span>
                       </div>
+                      <p className="muted small">
+                        {pedido.pedido_items
+                          .map((i) => `${i.cantidad} × ${i.nombre}`)
+                          .join(", ")}
+                      </p>
+                      {pedido.nota ? (
+                        <p className="muted small">Nota: {pedido.nota}</p>
+                      ) : null}
                     </li>
-                  ))}
-                </ul>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </main>
+        <Footer />
+
+        {/* Modal de edición del pedido */}
+        {editando ? (
+          <div className="modal-overlay" onClick={() => setEditando(null)}>
+            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+              <div className="modal-header">
+                <h2 className="modal-title">Editar pedido</h2>
+                <button
+                  className="modal-close"
+                  onClick={() => setEditando(null)}
+                  aria-label="Cerrar"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="modal-body">
+                <div className="form-field">
+                  <label>Vendedora</label>
+                  <input
+                    value={editando.vendedora}
+                    disabled
+                    className="modal-readonly"
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="edit-nota">Nota</label>
+                  <textarea
+                    id="edit-nota"
+                    rows={2}
+                    value={editando.nota}
+                    onChange={(e) =>
+                      setEditando({ ...editando, nota: e.target.value })
+                    }
+                    placeholder="Nota del pedido"
+                  />
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="edit-estado">Estado</label>
+                  <select
+                    id="edit-estado"
+                    value={editando.estado}
+                    onChange={(e) =>
+                      setEditando({ ...editando, estado: e.target.value })
+                    }
+                  >
+                    <option value="pendiente">Pendiente</option>
+                    <option value="preparado">Preparado</option>
+                    <option value="entregado">Entregado</option>
+                  </select>
+                </div>
+
+                <div className="modal-items">
+                  <label>Productos</label>
+                  <ul className="modal-items-list">
+                    {editando.items.map((item) => (
+                      <li key={item.id} className="modal-item">
+                        <span className="modal-item-nombre">{item.nombre}</span>
+                        <div className="modal-item-cantidad">
+                          <input
+                            type="number"
+                            min="1"
+                            value={item.cantidad}
+                            onChange={(e) =>
+                              cambiarCantidadItem(item.id, e.target.value)
+                            }
+                          />
+                          <span className="muted small">
+                            × {formatearPrecio(item.precio)}
+                          </span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="modal-footer">
+                <button
+                  className="btn-outline"
+                  onClick={() => setEditando(null)}
+                  disabled={guardando}
+                >
+                  Cancelar
+                </button>
+                <button
+                  className="btn-primary"
+                  onClick={guardarEdicion}
+                  disabled={guardando}
+                >
+                  {guardando ? "Guardando…" : "Guardar cambios"}
+                </button>
               </div>
             </div>
-
-            <div className="modal-footer">
-              <button
-                className="btn-outline"
-                onClick={() => setEditando(null)}
-                disabled={guardando}
-              >
-                Cancelar
-              </button>
-              <button
-                className="btn-primary"
-                onClick={guardarEdicion}
-                disabled={guardando}
-              >
-                {guardando ? "Guardando…" : "Guardar cambios"}
-              </button>
-            </div>
           </div>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </div>
   );
 }
