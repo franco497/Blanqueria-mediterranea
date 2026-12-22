@@ -24,6 +24,7 @@ export function Pedidos() {
   const [mensaje, setMensaje] = useState(null);
   const [avisoWhatsapp, setAvisoWhatsapp] = useState(null);
   const [categoriaFiltro, setCategoriaFiltro] = useState("todas");
+  const [busqueda, setBusqueda] = useState("");
   const [modalEditarAbierto, setModalEditarAbierto] = useState(false);
   const [cantidadesEdit, setCantidadesEdit] = useState({});
 
@@ -49,11 +50,27 @@ export function Pedidos() {
   }, [productos]);
 
   const productosFiltrados = useMemo(() => {
-    if (categoriaFiltro === "todas") return productos;
-    return productos.filter(
-      (p) => (p.categoria || "Sin categoría") === categoriaFiltro,
-    );
-  }, [productos, categoriaFiltro]);
+    const termino = busqueda.trim().toLowerCase();
+
+    return productos.filter((p) => {
+      const matchCategoria =
+        categoriaFiltro === "todas" ||
+        (p.categoria || "Sin categoría") === categoriaFiltro;
+
+      if (!matchCategoria) return false;
+      if (!termino) return true;
+
+      const nombre = (p.nombre || "").toLowerCase();
+      const codigo = (p.codigo || "").toLowerCase();
+      const descripcion = (p.descripcion || "").toLowerCase();
+
+      return (
+        nombre.includes(termino) ||
+        codigo.includes(termino) ||
+        descripcion.includes(termino)
+      );
+    });
+  }, [productos, categoriaFiltro, busqueda]);
 
   const {
     currentPage,
@@ -106,7 +123,6 @@ export function Pedidos() {
   }
 
   function guardarEdicion() {
-    // Solo conservar las cantidades > 0
     const nuevas = {};
     Object.entries(cantidadesEdit).forEach(([id, cant]) => {
       if (cant > 0) nuevas[id] = cant;
@@ -143,7 +159,6 @@ export function Pedidos() {
       });
       if (error) throw error;
 
-      // Actualizar stock local con data.stocks
       if (data.stocks && data.stocks.length > 0) {
         setProductos((prev) =>
           prev.map((p) => {
@@ -216,26 +231,56 @@ export function Pedidos() {
 
           <div className="pedidos-grid">
             <section>
-              <div className="filtro-categoria">
-                <label htmlFor="categoria-filtro">Filtrar por categoría</label>
-                <select
-                  id="categoria-filtro"
-                  value={categoriaFiltro}
-                  onChange={(e) => setCategoriaFiltro(e.target.value)}
-                >
-                  <option value="todas">Todas las categorías</option>
-                  {categorias.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
+              <div className="pedidos-filtros">
+                <div className="filtro-busqueda">
+                  <label htmlFor="busqueda-producto">Buscar producto</label>
+                  <div className="busqueda-input-wrap">
+                    <input
+                      id="busqueda-producto"
+                      name="filtro-pedidos-q"
+                      type="text"
+                      value={busqueda}
+                      onChange={(e) => setBusqueda(e.target.value)}
+                      placeholder="Escribí nombre, código o descripción..."
+                      autoComplete="off"
+                      spellCheck={false}
+                    />
+                    {busqueda ? (
+                      <button
+                        type="button"
+                        className="busqueda-limpiar"
+                        onClick={() => setBusqueda("")}
+                        aria-label="Limpiar búsqueda"
+                      >
+                        ✕
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div className="filtro-categoria">
+                  <label htmlFor="categoria-filtro">Filtrar por categoría</label>
+                  <select
+                    id="categoria-filtro"
+                    value={categoriaFiltro}
+                    onChange={(e) => setCategoriaFiltro(e.target.value)}
+                  >
+                    <option value="todas">Todas las categorías</option>
+                    {categorias.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               {isLoading ? (
                 <p className="muted">Cargando catálogo…</p>
               ) : productosFiltrados.length === 0 ? (
-                <p className="muted">No hay productos en esta categoría.</p>
+                <p className="muted">
+                  No hay productos que coincidan con la búsqueda o categoría.
+                </p>
               ) : (
                 <>
                   <ul className="product-grid">
