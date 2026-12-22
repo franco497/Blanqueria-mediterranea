@@ -1,7 +1,9 @@
 /* src/styles/pages/panel.css */
 
 /* Fondo pastel + marca de agua */
-html:has(.card-grid) { background: var(--pastel-bg-solid); }
+html:has(.card-grid) {
+  background: var(--pastel-bg-solid);
+}
 body:has(.card-grid) {
   min-height: 100vh;
   background: var(--pastel-bg);
@@ -20,20 +22,31 @@ body:has(.card-grid)::before {
   mix-blend-mode: multiply;
   pointer-events: none;
 }
-body:has(.card-grid) #root { position: relative; z-index: 1; }
-body:has(.card-grid) .app-layout { background: transparent; }
+body:has(.card-grid) #root {
+  position: relative;
+  z-index: 1;
+}
+body:has(.card-grid) .app-layout {
+  background: transparent;
+}
 body:has(.card-grid) .app-header {
   background: rgba(255, 255, 255, 0.6);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--pastel-border);
 }
-body:has(.card-grid) .app-header .brand-small { color: var(--pastel-mint-deep) !important; }
-body:has(.card-grid) h2.brand-title { color: var(--pastel-teal-text) !important; }
+body:has(.card-grid) .app-header .brand-small {
+  color: var(--pastel-mint-deep) !important;
+}
+body:has(.card-grid) h2.brand-title {
+  color: var(--pastel-teal-text) !important;
+}
 body:has(.card-grid) h1.page-title {
   color: var(--pastel-teal-text) !important;
   letter-spacing: -0.02em;
 }
-body:has(.card-grid) .page-subtitle { color: var(--pastel-muted); }
+body:has(.card-grid) .page-subtitle {
+  color: var(--pastel-muted);
+}
 
 /* Grilla */
 body:has(.card-grid) .card-grid {
@@ -42,12 +55,15 @@ body:has(.card-grid) .card-grid {
   margin-top: var(--space-8);
 }
 @media (min-width: 640px) {
-  body:has(.card-grid) .card-grid { grid-template-columns: repeat(2, 1fr); }
+  body:has(.card-grid) .card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 @media (min-width: 1024px) {
-  body:has(.card-grid) .card-grid { grid-template-columns: repeat(3, 1fr); }
+  body:has(.card-grid) .card-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
-
 /* Tarjeta enlace */
 body:has(.card-grid) .card-link {
   display: block;
@@ -62,16 +78,28 @@ body:has(.card-grid) .card-link .card {
   height: 100%;
   display: flex;
   flex-direction: column;
-  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease,
+    background 0.3s ease;
 }
 body:has(.card-grid) .card-link .card::before {
   content: "";
   position: absolute;
-  top: 0; left: 0; right: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 5px;
-  background: linear-gradient(90deg, var(--pastel-mint), var(--pastel-mint-deep));
+  background: linear-gradient(
+    90deg,
+    var(--pastel-mint),
+    var(--pastel-mint-deep)
+  );
   opacity: 0.8;
-  transition: height 0.3s ease, opacity 0.3s ease;
+  transition:
+    height 0.3s ease,
+    opacity 0.3s ease;
 }
 body:has(.card-grid) .card-link:hover .card {
   transform: translateY(-6px);
@@ -79,8 +107,13 @@ body:has(.card-grid) .card-link:hover .card {
   background: rgba(255, 255, 255, 0.96);
   box-shadow: var(--shadow-pastel-hover);
 }
-body:has(.card-grid) .card-link:hover .card::before { height: 8px; opacity: 1; }
-body:has(.card-grid) .card-link:active .card { transform: translateY(-2px); }
+body:has(.card-grid) .card-link:hover .card::before {
+  height: 8px;
+  opacity: 1;
+}
+body:has(.card-grid) .card-link:active .card {
+  transform: translateY(-2px);
+}
 body:has(.card-grid) .card-link:focus-visible .card {
   box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.45);
 }
@@ -113,7 +146,10 @@ body:has(.card-grid) .card-cta {
   background: var(--pastel-mint-soft);
   border: 1.5px solid var(--pastel-border);
   border-radius: var(--radius-pill);
-  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
 }
 body:has(.card-grid) .card-detail + .card-cta,
 body:has(.card-grid) .card-title + .card-cta {
