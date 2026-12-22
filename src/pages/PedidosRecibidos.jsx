@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabase";
 import { formatearPrecio } from "../lib/productos";
 import { BackButton } from "../components/BackButton";
 import { Footer } from "../components/Footer";
+import { AppHeader } from "../components/AppHeader";
 
 const ESTADOS = ["pendiente", "preparado", "entregado"];
 
@@ -170,17 +171,7 @@ export function PedidosRecibidos() {
   return (
     <div className="pedidos-recibidos-page">
       <div className="app-layout">
-        <header className="app-header">
-          <div>
-            <p className="brand-small">Blanquería</p>
-            <h2 className="brand-title">Mediterránea</h2>
-          </div>
-          <div className="header-actions">
-            <button className="btn-outline btn-sm" onClick={signOut}>
-              Salir
-            </button>
-          </div>
-        </header>
+        <AppHeader />
 
         <main className="page-content">
           <BackButton label="Volver" to="/panel" />

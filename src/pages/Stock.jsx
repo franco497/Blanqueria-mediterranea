@@ -4,8 +4,8 @@ import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
 import { BackButton } from "../components/BackButton";
 import { Footer } from "../components/Footer";
-import { SelectCustom } from "../components/SelectCustom";
 import { usePagination } from "../hooks/usePagination";
+import { AppHeader } from "../components/AppHeader";
 
 const ESTADOS_STOCK = [
   { value: "todos", label: "📋 Todos" },
@@ -164,17 +164,7 @@ export function Stock() {
   return (
     <div className="stock-page">
       <div className="app-layout">
-        <header className="app-header">
-          <div>
-            <p className="brand-small">Blanquería</p>
-            <h2 className="brand-title">Mediterránea</h2>
-          </div>
-          <div className="header-actions">
-            <button className="btn-outline btn-sm" onClick={signOut}>
-              Salir
-            </button>
-          </div>
-        </header>
+        <AppHeader />
 
         <main className="page-content">
           <BackButton label="Volver" to="/panel" />

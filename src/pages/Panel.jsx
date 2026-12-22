@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { Footer } from "../components/Footer";
+import { AppHeader } from "../components/AppHeader";
 
 const opciones = [
   {
@@ -30,15 +31,7 @@ export function Panel() {
 
   return (
     <div className="app-layout">
-      <header className="app-header">
-        <div>
-          <p className="brand-small">Blanquería</p>
-          <h2 className="brand-title">Mediterránea</h2>
-        </div>
-        <button className="btn-outline" onClick={signOut}>
-          Salir
-        </button>
-      </header>
+      <AppHeader />
       <main className="page-content">
         <h1 className="page-title">Hola, {profile?.nombre || "Clarisa"}</h1>
         <div className="card-grid">
