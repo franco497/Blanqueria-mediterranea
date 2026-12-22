@@ -11,12 +11,12 @@ const opciones = [
   {
     to: "/pedidos-recibidos",
     titulo: "Pedidos recibidos",
-    detalle: "Vé los pedidos y marcá su estado.",
+    detalle: "Visualiza los pedidos y marcá su estado.",
   },
   {
     to: "/equipo",
     titulo: "Equipo",
-    detalle: "Cargá y gestioná a las vendedoras.",
+    detalle: "Visualiza, cargá y gestioná a los equipos.",
   },
   {
     to: "/stock",

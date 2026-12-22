@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useRol } from "../hooks/useRol";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
-import { formatearPrecio } from "../lib/productos";
 import { BackButton } from "../components/BackButton";
 import { Footer } from "../components/Footer";
 import { SelectCustom } from "../components/SelectCustom";
@@ -21,7 +19,6 @@ const PRODUCTOS_POR_PAGINA = 10;
 export function Stock() {
   const rol = useRol("admin");
   const { signOut, profile } = useAuth();
-  const navigate = useNavigate();
 
   const [productos, setProductos] = useState([]);
   const [isLoading, setIsLoading] = useState(true);

@@ -1,18 +1,18 @@
 /* src/styles/pages/stock.css */
 
 /* Fondo pastel + marca de agua */
-html:has(.stock-grid) {
+html:has(.stock-page) {
   background: var(--pastel-bg-solid);
 }
 
-body:has(.stock-grid) {
+body:has(.stock-page) {
   min-height: 100dvh;
   background: var(--pastel-bg);
   background-attachment: fixed;
   background-size: cover;
 }
 
-body:has(.stock-grid) .stock-page {
+body:has(.stock-page) .stock-page {
   position: relative;
   min-height: 100dvh;
   display: flex;
@@ -22,7 +22,7 @@ body:has(.stock-grid) .stock-page {
   background-size: cover;
 }
 
-body:has(.stock-grid) .stock-page::before {
+body:has(.stock-page) .stock-page::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -36,84 +36,84 @@ body:has(.stock-grid) .stock-page::before {
   pointer-events: none;
 }
 
-body:has(.stock-grid) #root {
+body:has(.stock-page) #root {
   position: relative;
   z-index: 1;
 }
 
-body:has(.stock-grid) .app-layout {
+body:has(.stock-page) .app-layout {
   background: transparent;
 }
 
-body:has(.stock-grid) .stock-page > .app-layout {
+body:has(.stock-page) .stock-page > .app-layout {
   position: relative;
   z-index: 1;
   flex: 1;
   background: transparent;
 }
 
-body:has(.stock-grid) .app-header {
+body:has(.stock-page) .app-header {
   background: rgba(255, 255, 255, 0.6);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--pastel-border);
 }
-body:has(.stock-grid) .app-header .brand-small {
+body:has(.stock-page) .app-header .brand-small {
   color: var(--pastel-mint-deep) !important;
 }
-body:has(.stock-grid) h2.brand-title {
+body:has(.stock-page) h2.brand-title {
   color: var(--pastel-teal-text) !important;
 }
-body:has(.stock-grid) h1.page-title {
+body:has(.stock-page) h1.page-title {
   color: var(--pastel-teal-text) !important;
   letter-spacing: -0.02em;
 }
-body:has(.stock-grid) .page-subtitle {
+body:has(.stock-page) .page-subtitle {
   color: var(--pastel-muted);
 }
 
-/* Resumen de stock */
-body:has(.stock-grid) .stock-resumen {
+/* ---------- Resumen de stock (badges) ---------- */
+body:has(.stock-page) .stock-resumen {
   display: flex;
   gap: var(--space-2);
   flex-wrap: wrap;
   margin-bottom: var(--space-4);
 }
-body:has(.stock-grid) .stock-badge {
-  padding: 0.3rem 0.8rem;
+body:has(.stock-page) .stock-badge {
+  padding: 0.35rem 0.9rem;
   border-radius: var(--radius-pill);
   font-size: 0.8rem;
   font-weight: 600;
 }
-body:has(.stock-grid) .stock-badge--ok {
+body:has(.stock-page) .stock-badge--ok {
   background: #e6f3ec;
   color: #3f7a5c;
   border: 1px solid #c3e0d0;
 }
-body:has(.stock-grid) .stock-badge--bajo {
+body:has(.stock-page) .stock-badge--bajo {
   background: #fdf3d8;
   color: #8a6d1f;
   border: 1px solid #f0dca8;
 }
-body:has(.stock-grid) .stock-badge--agotado {
+body:has(.stock-page) .stock-badge--agotado {
   background: var(--pastel-danger-soft);
   color: #a85555;
   border: 1px solid var(--pastel-danger-border);
 }
 
-/* Filtros */
-body:has(.stock-grid) .stock-filtros {
+/* ---------- Filtros ---------- */
+body:has(.stock-page) .stock-filtros {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
   margin-bottom: var(--space-4);
   align-items: flex-end;
 }
-body:has(.stock-grid) .stock-filtro-busqueda {
+body:has(.stock-page) .stock-filtro-busqueda {
   flex: 1;
   min-width: 220px;
 }
-body:has(.stock-grid) .stock-filtro-busqueda label,
-body:has(.stock-grid) .stock-filtro-select label {
+body:has(.stock-page) .stock-filtro-busqueda label,
+body:has(.stock-page) .stock-filtro-select label {
   display: block;
   margin-bottom: 0.4rem;
   padding-left: 0.4rem;
@@ -123,7 +123,7 @@ body:has(.stock-grid) .stock-filtro-select label {
   text-transform: uppercase;
   color: var(--pastel-teal-text);
 }
-body:has(.stock-grid) .stock-filtro-busqueda input {
+body:has(.stock-page) .stock-filtro-busqueda input {
   width: 100%;
   height: 42px;
   padding: 0 1rem;
@@ -135,23 +135,23 @@ body:has(.stock-grid) .stock-filtro-busqueda input {
   outline: none;
   transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
-body:has(.stock-grid) .stock-filtro-busqueda input:focus {
+body:has(.stock-page) .stock-filtro-busqueda input:focus {
   background: var(--pastel-white);
   border-color: var(--pastel-mint-deep);
   box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.25);
 }
-body:has(.stock-grid) .stock-filtro-select {
+body:has(.stock-page) .stock-filtro-select {
   width: 240px;
   max-width: 100%;
 }
 
-/* Contador */
-body:has(.stock-grid) .stock-contador {
+/* ---------- Contador ---------- */
+body:has(.stock-page) .stock-contador {
   margin-bottom: var(--space-4);
 }
 
-/* Tabla */
-body:has(.stock-grid) .stock-tabla-wrapper {
+/* ---------- Tabla (desktop) ---------- */
+body:has(.stock-page) .stock-tabla-wrapper {
   overflow-x: auto;
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(6px);
@@ -159,15 +159,22 @@ body:has(.stock-grid) .stock-tabla-wrapper {
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-pastel);
 }
-body:has(.stock-grid) .stock-tabla {
+body:has(.stock-page) .stock-tabla {
   width: 100%;
   border-collapse: collapse;
+  table-layout: auto;
   font-size: 0.9rem;
 }
-body:has(.stock-grid) .stock-tabla thead {
+body:has(.stock-page) .stock-tabla,
+body:has(.stock-page) .stock-tabla *,
+body:has(.stock-page) .stock-tabla *::before,
+body:has(.stock-page) .stock-tabla *::after {
+  box-sizing: border-box;
+}
+body:has(.stock-page) .stock-tabla thead {
   background: rgba(233, 243, 242, 0.9);
 }
-body:has(.stock-grid) .stock-tabla th {
+body:has(.stock-page) .stock-tabla th {
   padding: 14px 16px;
   text-align: left;
   font-size: 0.75rem;
@@ -177,66 +184,99 @@ body:has(.stock-grid) .stock-tabla th {
   color: var(--pastel-teal-text);
   border-bottom: 1px solid var(--pastel-border);
 }
-body:has(.stock-grid) .stock-tabla td {
+body:has(.stock-page) .stock-tabla td {
   padding: 12px 16px;
   border-bottom: 1px solid var(--pastel-border);
   color: var(--pastel-ink);
 }
-body:has(.stock-grid) .stock-tabla tbody tr:last-child td {
+body:has(.stock-page) .stock-tabla tbody tr:last-child td {
   border-bottom: none;
 }
-body:has(.stock-grid) .stock-tabla tbody tr:hover {
+body:has(.stock-page) .stock-tabla tbody tr:hover {
   background: rgba(233, 243, 242, 0.5);
 }
-body:has(.stock-grid) .stock-col-nombre {
-  font-weight: 600;
+
+/* Anchos de columna: Producto 40% | Categoría 15% | Stock 12% | Estado 18% | Acciones 15% */
+body:has(.stock-page) .stock-tabla th:nth-child(1),
+body:has(.stock-page) .stock-tabla td:nth-child(1) {
+  width: 40%;
+  text-align: left;
 }
-body:has(.stock-grid) .stock-col-stock {
+body:has(.stock-page) .stock-tabla th:nth-child(2),
+body:has(.stock-page) .stock-tabla td:nth-child(2) {
+  width: 15%;
+  text-align: left;
+}
+body:has(.stock-page) .stock-tabla th.stock-col-stock,
+body:has(.stock-page) .stock-tabla td.stock-col-stock {
+  width: 12%;
   text-align: center;
   font-weight: 700;
 }
-body:has(.stock-grid) .stock-col-estado {
+body:has(.stock-page) .stock-tabla th.stock-col-estado,
+body:has(.stock-page) .stock-tabla td.stock-col-estado {
+  width: 18%;
   text-align: center;
 }
-body:has(.stock-grid) .stock-col-acciones {
+body:has(.stock-page) .stock-tabla th.stock-col-acciones,
+body:has(.stock-page) .stock-tabla td.stock-col-acciones {
+  width: 15%;
+  min-width: 100px;
   text-align: center;
   white-space: nowrap;
 }
-body:has(.stock-grid) .stock-stock--ok {
+
+body:has(.stock-page) .stock-col-nombre {
+  font-weight: 600;
+}
+
+/* Colores de stock */
+body:has(.stock-page) .stock-stock--ok {
   color: #3f7a5c;
 }
-body:has(.stock-grid) .stock-stock--bajo {
+body:has(.stock-page) .stock-stock--bajo {
   color: #8a6d1f;
 }
-body:has(.stock-grid) .stock-stock--agotado {
+body:has(.stock-page) .stock-stock--agotado {
   color: #a85555;
 }
 
-/* Badges de estado en la tabla */
-body:has(.stock-grid) .stock-badge--ok,
-body:has(.stock-grid) .stock-badge--bajo,
-body:has(.stock-grid) .stock-badge--agotado {
+/* ---------- Badges de estado (en la tabla) ---------- */
+body:has(.stock-page) .stock-badge--ok,
+body:has(.stock-page) .stock-badge--bajo,
+body:has(.stock-page) .stock-badge--agotado {
   display: inline-block;
   padding: 0.2rem 0.6rem;
   border-radius: var(--radius-pill);
   font-size: 0.75rem;
   font-weight: 600;
 }
-body:has(.stock-grid) .stock-badge--ok {
+body:has(.stock-page) .stock-badge--ok {
   background: #e6f3ec;
   color: #3f7a5c;
 }
-body:has(.stock-grid) .stock-badge--bajo {
+body:has(.stock-page) .stock-badge--bajo {
   background: #fdf3d8;
   color: #8a6d1f;
 }
-body:has(.stock-grid) .stock-badge--agotado {
+body:has(.stock-page) .stock-badge--agotado {
   background: var(--pastel-danger-soft);
   color: #a85555;
 }
 
-/* Paginador */
-body:has(.stock-grid) .pagination {
+/* Botón "Ajustar" en la tabla */
+body:has(.stock-page) .stock-tabla td.stock-col-acciones .btn-secondary {
+  height: 32px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Paginador ---------- */
+body:has(.stock-page) .pagination {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -245,20 +285,20 @@ body:has(.stock-grid) .pagination {
   padding-top: var(--space-4);
   border-top: 1px solid var(--pastel-border);
 }
-body:has(.stock-grid) .pagination-info {
+body:has(.stock-page) .pagination-info {
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--pastel-teal-text);
   min-width: 100px;
   text-align: center;
 }
-body:has(.stock-grid) .pagination .btn-outline:disabled {
+body:has(.stock-page) .pagination .btn-outline:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 
-/* Modal de ajuste */
-body:has(.stock-grid) .modal-overlay {
+/* ---------- Modal de ajuste ---------- */
+body:has(.stock-page) .modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 100;
@@ -269,7 +309,7 @@ body:has(.stock-grid) .modal-overlay {
   backdrop-filter: blur(4px);
   padding: var(--space-4);
 }
-body:has(.stock-grid) .modal-content {
+body:has(.stock-page) .modal-content {
   width: 100%;
   max-width: 460px;
   max-height: 90vh;
@@ -283,18 +323,18 @@ body:has(.stock-grid) .modal-content {
   flex-direction: column;
   gap: var(--space-4);
 }
-body:has(.stock-grid) .modal-header {
+body:has(.stock-page) .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: var(--space-3);
 }
-body:has(.stock-grid) .modal-title {
+body:has(.stock-page) .modal-title {
   font-size: 1.25rem;
   font-weight: 600;
   color: var(--pastel-teal-text);
 }
-body:has(.stock-grid) .modal-close {
+body:has(.stock-page) .modal-close {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -308,16 +348,16 @@ body:has(.stock-grid) .modal-close {
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
 }
-body:has(.stock-grid) .modal-close:hover {
+body:has(.stock-page) .modal-close:hover {
   background: var(--pastel-mint-soft);
   color: var(--pastel-ink);
 }
-body:has(.stock-grid) .modal-body {
+body:has(.stock-page) .modal-body {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
-body:has(.stock-grid) .modal-field {
+body:has(.stock-page) .modal-field {
   font-size: 0.9rem;
   color: var(--pastel-ink);
   padding: var(--space-3);
@@ -325,17 +365,17 @@ body:has(.stock-grid) .modal-field {
   border-radius: var(--radius-sm);
   margin: 0;
 }
-body:has(.stock-grid) .modal-field strong {
+body:has(.stock-page) .modal-field strong {
   color: var(--pastel-teal-text);
   font-weight: 600;
   margin-right: 0.5rem;
 }
-body:has(.stock-grid) .modal-body .form-field {
+body:has(.stock-page) .modal-body .form-field {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
 }
-body:has(.stock-grid) .modal-body label {
+body:has(.stock-page) .modal-body label {
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -343,7 +383,7 @@ body:has(.stock-grid) .modal-body label {
   color: var(--pastel-teal-text);
   padding-left: 0.4rem;
 }
-body:has(.stock-grid) .modal-body input {
+body:has(.stock-page) .modal-body input {
   width: 100%;
   height: 42px;
   padding: 0 1rem;
@@ -355,66 +395,13 @@ body:has(.stock-grid) .modal-body input {
   outline: none;
   transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
-body:has(.stock-grid) .modal-body input:focus {
+body:has(.stock-page) .modal-body input:focus {
   background: var(--pastel-white);
   border-color: var(--pastel-mint-deep);
   box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.25);
 }
-body:has(.stock-grid) .modal-footer {
+body:has(.stock-page) .modal-footer {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-2);
-}
-
-/* Responsive */
-@media (max-width: 639px) {
-  body:has(.stock-grid) .stock-filtros {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  body:has(.stock-grid) .stock-filtro-select {
-    width: 100%;
-  }
-  body:has(.stock-grid) .stock-tabla thead {
-    display: none;
-  }
-  body:has(.stock-grid) .stock-tabla,
-  body:has(.stock-grid) .stock-tabla tbody,
-  body:has(.stock-grid) .stock-tabla tr,
-  body:has(.stock-grid) .stock-tabla td {
-    display: block;
-    width: 100%;
-  }
-  body:has(.stock-grid) .stock-tabla tr {
-    padding: var(--space-3);
-    border-bottom: 1px solid var(--pastel-border);
-  }
-  body:has(.stock-grid) .stock-tabla td {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-2);
-    padding: 0.4rem 0;
-    border-bottom: none;
-    text-align: right;
-  }
-  body:has(.stock-grid) .stock-tabla td::before {
-    content: attr(data-label);
-    font-weight: 600;
-    color: var(--pastel-teal-text);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    text-align: left;
-  }
-  body:has(.stock-grid) .stock-col-nombre {
-    font-size: 1rem;
-    justify-content: flex-start;
-    border-bottom: 1px solid var(--pastel-border);
-    padding-bottom: var(--space-2);
-    margin-bottom: var(--space-2);
-  }
-  body:has(.stock-grid) .stock-col-nombre::before {
-    display: none;
-  }
 }
