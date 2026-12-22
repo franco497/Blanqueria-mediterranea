@@ -4,12 +4,27 @@
 html:has(.mercaderia-grid) {
   background: var(--pastel-bg-solid);
 }
+
 body:has(.mercaderia-grid) {
-  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--pastel-bg);
   background-attachment: fixed;
+  background-size: cover;
 }
-body:has(.mercaderia-grid)::before {
+
+/* Contenedor de página con la imagen de fondo */
+body:has(.mercaderia-grid) .mercaderia-page {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--pastel-bg);
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+/* Imagen de marca de agua en el contenedor de página */
+body:has(.mercaderia-grid) .mercaderia-page::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -22,13 +37,23 @@ body:has(.mercaderia-grid)::before {
   mix-blend-mode: multiply;
   pointer-events: none;
 }
+
 body:has(.mercaderia-grid) #root {
   position: relative;
   z-index: 1;
 }
+
 body:has(.mercaderia-grid) .app-layout {
   background: transparent;
 }
+
+body:has(.mercaderia-grid) .mercaderia-page > .app-layout {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  background: transparent;
+}
+
 body:has(.mercaderia-grid) .app-header {
   background: rgba(255, 255, 255, 0.6);
   backdrop-filter: blur(10px);

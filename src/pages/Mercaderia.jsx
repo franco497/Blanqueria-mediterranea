@@ -56,16 +56,13 @@ export function Mercaderia() {
     if (rol === "admin") cargar();
   }, [rol]);
 
-  // Categorías únicas para el datalist y el filtro
   const categorias = useMemo(() => {
     const set = new Set(productos.map((p) => p.categoria || "Sin categoría"));
     return [...set].sort();
   }, [productos]);
 
-  // Agrupación para el datalist del formulario
   const grupos = agruparPorCategoria(productos);
 
-  // Productos filtrados por categoría
   const productosFiltrados = useMemo(() => {
     if (categoriaFiltro === "todas") return productos;
     return productos.filter(
@@ -73,7 +70,6 @@ export function Mercaderia() {
     );
   }, [productos, categoriaFiltro]);
 
-  // Paginación sobre los productos filtrados
   const {
     currentPage,
     totalPages,
@@ -168,295 +164,301 @@ export function Mercaderia() {
   if (rol !== "admin") return null;
 
   return (
-    <div className="app-layout">
-      <header className="app-header">
-        <div>
-          <p className="brand-small">Blanquería</p>
-          <h2 className="brand-title">Mediterránea</h2>
-        </div>
-      </header>
-      <main className="page-content">
-        <BackButton label="Volver" to="/panel" />
-        <h1 className="page-title">Mercadería</h1>
-        <p className="page-subtitle">
-          Cargá productos nuevos o editá los que ya están en el listado.
-        </p>
+    <div className="mercaderia-page">
+      <div className="app-layout">
+        <header className="app-header">
+          <div>
+            <p className="brand-small">Blanquería</p>
+            <h2 className="brand-title">Mediterránea</h2>
+          </div>
+        </header>
+        <main className="page-content">
+          <BackButton label="Volver" to="/panel" />
+          <h1 className="page-title">Mercadería</h1>
+          <p className="page-subtitle">
+            Cargá productos nuevos o editá los que ya están en el listado.
+          </p>
 
-        <div className="mercaderia-grid">
-          <section ref={formRef} className="card form-card">
-            <h2 className="card-title">
-              {form.id ? "Editar producto" : "Nuevo producto"}
-            </h2>
-            <br />
-            <form className="stack" onSubmit={guardar}>
-              <div className="form-field">
-                <label htmlFor="nombre">Nombre</label>
-                <input
-                  id="nombre"
-                  value={form.nombre}
-                  onChange={(e) => setForm({ ...form, nombre: e.target.value })}
-                  placeholder="Juego de sábanas 2 plazas"
-                />
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="categoria">Categoría</label>
-                <input
-                  id="categoria"
-                  list="categorias-mercaderia"
-                  value={form.categoria}
-                  onChange={(e) =>
-                    setForm({ ...form, categoria: e.target.value })
-                  }
-                  placeholder="Sábanas"
-                />
-                <datalist id="categorias-mercaderia">
-                  {[...grupos.keys()].map((c) => (
-                    <option key={c} value={c} />
-                  ))}
-                </datalist>
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="codigo">Código (opcional)</label>
-                <input
-                  id="codigo"
-                  value={form.codigo}
-                  onChange={(e) => setForm({ ...form, codigo: e.target.value })}
-                  placeholder="B-00007"
-                />
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="descripcion">Descripción</label>
-                <textarea
-                  id="descripcion"
-                  rows={3}
-                  value={form.descripcion}
-                  onChange={(e) =>
-                    setForm({ ...form, descripcion: e.target.value })
-                  }
-                  placeholder="Algodón 180 hilos, color natural"
-                />
-              </div>
-
-              <div className="form-row">
+          <div className="mercaderia-grid">
+            <section ref={formRef} className="card form-card">
+              <h2 className="card-title">
+                {form.id ? "Editar producto" : "Nuevo producto"}
+              </h2>
+              <br />
+              <form className="stack" onSubmit={guardar}>
                 <div className="form-field">
-                  <label htmlFor="stock">Stock</label>
+                  <label htmlFor="nombre">Nombre</label>
                   <input
-                    id="stock"
-                    type="number"
-                    min="0"
-                    value={form.stock}
+                    id="nombre"
+                    value={form.nombre}
                     onChange={(e) =>
-                      setForm({ ...form, stock: e.target.value })
+                      setForm({ ...form, nombre: e.target.value })
                     }
+                    placeholder="Juego de sábanas 2 plazas"
                   />
                 </div>
+
                 <div className="form-field">
-                  <label htmlFor="precio">Precio</label>
+                  <label htmlFor="categoria">Categoría</label>
                   <input
-                    id="precio"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={form.precio}
+                    id="categoria"
+                    list="categorias-mercaderia"
+                    value={form.categoria}
                     onChange={(e) =>
-                      setForm({ ...form, precio: e.target.value })
+                      setForm({ ...form, categoria: e.target.value })
                     }
+                    placeholder="Sábanas"
+                  />
+                  <datalist id="categorias-mercaderia">
+                    {[...grupos.keys()].map((c) => (
+                      <option key={c} value={c} />
+                    ))}
+                  </datalist>
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="codigo">Código (opcional)</label>
+                  <input
+                    id="codigo"
+                    value={form.codigo}
+                    onChange={(e) =>
+                      setForm({ ...form, codigo: e.target.value })
+                    }
+                    placeholder="B-00007"
                   />
                 </div>
-              </div>
 
-              <div className="form-field">
-                <label htmlFor="imagen">Imagen</label>
-                <div className="file-input-wrapper">
-                  <input
-                    id="imagen"
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => setArchivo(e.target.files?.[0] ?? null)}
-                    className="file-input"
+                <div className="form-field">
+                  <label htmlFor="descripcion">Descripción</label>
+                  <textarea
+                    id="descripcion"
+                    rows={3}
+                    value={form.descripcion}
+                    onChange={(e) =>
+                      setForm({ ...form, descripcion: e.target.value })
+                    }
+                    placeholder="Algodón 180 hilos, color natural"
                   />
-                  <label htmlFor="imagen" className="file-input-label">
-                    {archivo ? archivo.name : "Seleccionar imagen"}
-                  </label>
-                  {archivo ? (
+                </div>
+
+                <div className="form-row">
+                  <div className="form-field">
+                    <label htmlFor="stock">Stock</label>
+                    <input
+                      id="stock"
+                      type="number"
+                      min="0"
+                      value={form.stock}
+                      onChange={(e) =>
+                        setForm({ ...form, stock: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="precio">Precio</label>
+                    <input
+                      id="precio"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={form.precio}
+                      onChange={(e) =>
+                        setForm({ ...form, precio: e.target.value })
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="imagen">Imagen</label>
+                  <div className="file-input-wrapper">
+                    <input
+                      id="imagen"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => setArchivo(e.target.files?.[0] ?? null)}
+                      className="file-input"
+                    />
+                    <label htmlFor="imagen" className="file-input-label">
+                      {archivo ? archivo.name : "Seleccionar imagen"}
+                    </label>
+                    {archivo ? (
+                      <button
+                        type="button"
+                        className="file-input-clear"
+                        onClick={() => {
+                          setArchivo(null);
+                          document.getElementById("imagen").value = "";
+                        }}
+                        aria-label="Quitar imagen"
+                      >
+                        ✕
+                      </button>
+                    ) : null}
+                  </div>
+                  {form.imagen_url && !archivo ? (
+                    <ProductImage
+                      path={form.imagen_url}
+                      alt={form.nombre}
+                      className="image-preview"
+                    />
+                  ) : null}
+                </div>
+
+                {mensaje ? (
+                  <p className={`form-msg form-msg-${mensaje.tipo}`}>
+                    {mensaje.texto}
+                  </p>
+                ) : null}
+
+                <div className="form-actions">
+                  <button
+                    type="submit"
+                    className="btn-primary"
+                    disabled={guardando}
+                  >
+                    {guardando
+                      ? "Guardando…"
+                      : form.id
+                        ? "Guardar cambios"
+                        : "Agregar producto"}
+                  </button>
+                  {form.id ? (
                     <button
                       type="button"
-                      className="file-input-clear"
+                      className="btn-outline"
                       onClick={() => {
+                        setForm(vacio);
                         setArchivo(null);
-                        document.getElementById("imagen").value = "";
                       }}
-                      aria-label="Quitar imagen"
                     >
-                      ✕
+                      Cancelar
                     </button>
                   ) : null}
                 </div>
-                {form.imagen_url && !archivo ? (
-                  <ProductImage
-                    path={form.imagen_url}
-                    alt={form.nombre}
-                    className="image-preview"
-                  />
-                ) : null}
-              </div>
+              </form>
+            </section>
 
-              {mensaje ? (
-                <p className={`form-msg form-msg-${mensaje.tipo}`}>
-                  {mensaje.texto}
+            <section>
+              {isLoading ? (
+                <p className="muted">Cargando mercadería…</p>
+              ) : isError ? (
+                <p className="form-msg form-msg-error">
+                  No se pudo cargar la mercadería. Volvé a intentar.
                 </p>
-              ) : null}
-
-              <div className="form-actions">
-                <button
-                  type="submit"
-                  className="btn-primary"
-                  disabled={guardando}
-                >
-                  {guardando
-                    ? "Guardando…"
-                    : form.id
-                      ? "Guardar cambios"
-                      : "Agregar producto"}
-                </button>
-                {form.id ? (
-                  <button
-                    type="button"
-                    className="btn-outline"
-                    onClick={() => {
-                      setForm(vacio);
-                      setArchivo(null);
-                    }}
-                  >
-                    Cancelar
-                  </button>
-                ) : null}
-              </div>
-            </form>
-          </section>
-
-          <section>
-            {isLoading ? (
-              <p className="muted">Cargando mercadería…</p>
-            ) : isError ? (
-              <p className="form-msg form-msg-error">
-                No se pudo cargar la mercadería. Volvé a intentar.
-              </p>
-            ) : productos.length === 0 ? (
-              <p className="muted">Todavía no hay productos cargados.</p>
-            ) : (
-              <div className="stack">
-                {/* Filtro por categoría */}
-                <div className="filtro-categoria">
-                  <label htmlFor="categoria-filtro">
-                    Filtrar por categoría
-                  </label>
-                  <select
-                    id="categoria-filtro"
-                    value={categoriaFiltro}
-                    onChange={(e) => setCategoriaFiltro(e.target.value)}
-                  >
-                    <option value="todas">Todas las categorías</option>
-                    {categorias.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <h2 className="section-title">
-                  Productos{" "}
-                  <span className="muted">
-                    ({productosFiltrados.length} en total)
-                  </span>
-                </h2>
-
-                {productosFiltrados.length === 0 ? (
-                  <p className="muted">No hay productos en esta categoría.</p>
-                ) : (
-                  <>
-                    <ul className="product-grid">
-                      {productosPaginados.map((p) => (
-                        <li key={p.id} className="card product-card">
-                          <ProductImage
-                            path={p.imagen_url}
-                            alt={p.nombre}
-                            className="product-card-image"
-                          />
-                          <div className="product-card-body">
-                            <div className="product-card-head">
-                              <h3 className="product-name">{p.nombre}</h3>
-                              <span className="product-price">
-                                {formatearPrecio(Number(p.precio))}
-                              </span>
-                            </div>
-                            {p.categoria ? (
-                              <p className="muted small">
-                                Categoría: {p.categoria}
-                              </p>
-                            ) : null}
-                            {p.codigo ? (
-                              <p className="muted small">Código: {p.codigo}</p>
-                            ) : null}
-                            {p.descripcion ? (
-                              <p className="muted small">{p.descripcion}</p>
-                            ) : null}
-                            <p className="muted small">Stock: {p.stock}</p>
-                            <div className="product-card-actions">
-                              <button
-                                className="btn-secondary btn-sm"
-                                onClick={() => editar(p)}
-                              >
-                                Modificar
-                              </button>
-                              <button
-                                className="btn-danger btn-sm"
-                                onClick={() => eliminar(p)}
-                              >
-                                Borrar
-                              </button>
-                            </div>
-                          </div>
-                        </li>
+              ) : productos.length === 0 ? (
+                <p className="muted">Todavía no hay productos cargados.</p>
+              ) : (
+                <div className="stack">
+                  <div className="filtro-categoria">
+                    <label htmlFor="categoria-filtro">
+                      Filtrar por categoría
+                    </label>
+                    <select
+                      id="categoria-filtro"
+                      value={categoriaFiltro}
+                      onChange={(e) => setCategoriaFiltro(e.target.value)}
+                    >
+                      <option value="todas">Todas las categorías</option>
+                      {categorias.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
                       ))}
-                    </ul>
+                    </select>
+                  </div>
 
-                    {/* Paginador */}
-                    {totalPages > 1 ? (
-                      <div className="pagination">
-                        <button
-                          type="button"
-                          className="btn-outline btn-sm"
-                          onClick={prevPage}
-                          disabled={currentPage === 1}
-                        >
-                          ← Anterior
-                        </button>
-                        <span className="pagination-info">
-                          Página {currentPage} de {totalPages}
-                        </span>
-                        <button
-                          type="button"
-                          className="btn-outline btn-sm"
-                          onClick={nextPage}
-                          disabled={currentPage === totalPages}
-                        >
-                          Siguiente →
-                        </button>
-                      </div>
-                    ) : null}
-                  </>
-                )}
-              </div>
-            )}
-          </section>
-        </div>
-      </main>
-      <Footer />
+                  <h2 className="section-title">
+                    Productos{" "}
+                    <span className="muted">
+                      ({productosFiltrados.length} en total)
+                    </span>
+                  </h2>
+
+                  {productosFiltrados.length === 0 ? (
+                    <p className="muted">No hay productos en esta categoría.</p>
+                  ) : (
+                    <>
+                      <ul className="product-grid">
+                        {productosPaginados.map((p) => (
+                          <li key={p.id} className="card product-card">
+                            <ProductImage
+                              path={p.imagen_url}
+                              alt={p.nombre}
+                              className="product-card-image"
+                            />
+                            <div className="product-card-body">
+                              <div className="product-card-head">
+                                <h3 className="product-name">{p.nombre}</h3>
+                                <span className="product-price">
+                                  {formatearPrecio(Number(p.precio))}
+                                </span>
+                              </div>
+                              {p.categoria ? (
+                                <p className="muted small">
+                                  Categoría: {p.categoria}
+                                </p>
+                              ) : null}
+                              {p.codigo ? (
+                                <p className="muted small">
+                                  Código: {p.codigo}
+                                </p>
+                              ) : null}
+                              {p.descripcion ? (
+                                <p className="muted small">{p.descripcion}</p>
+                              ) : null}
+                              <p className="muted small">Stock: {p.stock}</p>
+                              <div className="product-card-actions">
+                                <button
+                                  className="btn-secondary btn-sm"
+                                  onClick={() => editar(p)}
+                                >
+                                  Modificar
+                                </button>
+                                <button
+                                  className="btn-danger btn-sm"
+                                  onClick={() => eliminar(p)}
+                                >
+                                  Borrar
+                                </button>
+                              </div>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+
+                      {totalPages > 1 ? (
+                        <div className="pagination">
+                          <button
+                            type="button"
+                            className="btn-outline btn-sm"
+                            onClick={prevPage}
+                            disabled={currentPage === 1}
+                          >
+                            ← Anterior
+                          </button>
+                          <span className="pagination-info">
+                            Página {currentPage} de {totalPages}
+                          </span>
+                          <button
+                            type="button"
+                            className="btn-outline btn-sm"
+                            onClick={nextPage}
+                            disabled={currentPage === totalPages}
+                          >
+                            Siguiente →
+                          </button>
+                        </div>
+                      ) : null}
+                    </>
+                  )}
+                </div>
+              )}
+            </section>
+          </div>
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }

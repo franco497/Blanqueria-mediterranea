@@ -24,6 +24,8 @@ export function Pedidos() {
   const [mensaje, setMensaje] = useState(null);
   const [avisoWhatsapp, setAvisoWhatsapp] = useState(null);
   const [categoriaFiltro, setCategoriaFiltro] = useState("todas");
+  const [modalEditarAbierto, setModalEditarAbierto] = useState(false);
+  const [cantidadesEdit, setCantidadesEdit] = useState({});
 
   useEffect(() => {
     if (rol !== "ventas") return;
@@ -84,6 +86,36 @@ export function Pedidos() {
     });
   }
 
+  function cambiarEdit(id, delta) {
+    const stock = productos.find((p) => p.id === id)?.stock ?? 0;
+    setCantidadesEdit((c) => {
+      const actual = c[id] ?? 0;
+      const nuevo = Math.min(stock, Math.max(0, actual + delta));
+      return { ...c, [id]: nuevo };
+    });
+  }
+
+  function abrirModalEditar() {
+    setCantidadesEdit({ ...cantidades });
+    setModalEditarAbierto(true);
+  }
+
+  function cerrarModalEditar() {
+    setModalEditarAbierto(false);
+    setCantidadesEdit({});
+  }
+
+  function guardarEdicion() {
+    // Solo conservar las cantidades > 0
+    const nuevas = {};
+    Object.entries(cantidadesEdit).forEach(([id, cant]) => {
+      if (cant > 0) nuevas[id] = cant;
+    });
+    setCantidades(nuevas);
+    setModalEditarAbierto(false);
+    setCantidadesEdit({});
+  }
+
   function limpiarCarrito() {
     setCantidades({});
     setNota("");
@@ -105,11 +137,21 @@ export function Pedidos() {
         cantidad: cantidades[p.id] ?? 0,
       }));
 
-      const { data: pedidoId, error } = await supabase.rpc("crear_pedido", {
+      const { data, error } = await supabase.rpc("crear_pedido", {
         _nota: nota.trim(),
         _items: items,
       });
       if (error) throw error;
+
+      // Actualizar stock local con data.stocks
+      if (data.stocks && data.stocks.length > 0) {
+        setProductos((prev) =>
+          prev.map((p) => {
+            const cambio = data.stocks.find((s) => s.producto_id === p.id);
+            return cambio ? { ...p, stock: cambio.stock_restante } : p;
+          }),
+        );
+      }
 
       const lineas = seleccionados.map(
         (p) => `• ${cantidades[p.id]} × ${p.nombre}`,
@@ -129,9 +171,6 @@ export function Pedidos() {
       setMensaje({ tipo: "ok", texto: "Pedido enviado correctamente." });
       setCantidades({});
       setNota("");
-
-      const actualizados = await listarProductos();
-      setProductos(actualizados);
     } catch (err) {
       console.error(err);
       setMensaje({
@@ -146,87 +185,258 @@ export function Pedidos() {
   if (rol !== "ventas") return null;
 
   return (
-    <div className="app-layout">
-      <header className="app-header">
-        <div>
-          <p className="brand-small">Blanquería</p>
-          <h2 className="brand-title">Mediterránea</h2>
-        </div>
-        <div className="header-actions">
-          <span className="muted small">
-            Hola, {profile?.nombre || "Vendedora"}
-          </span>
-          <button
-            className="btn-outline btn-sm"
-            onClick={async () => {
-              await signOut();
-              navigate("/", { replace: true });
-            }}
-          >
-            Salir
-          </button>
-        </div>
-      </header>
+    <div className="pedidos-page">
+      <div className="app-layout">
+        <header className="app-header">
+          <div>
+            <p className="brand-small">Blanquería</p>
+            <h2 className="brand-title">Mediterránea</h2>
+          </div>
+          <div className="header-actions">
+            <span className="muted small">
+              Hola, {profile?.nombre || "Vendedora"}
+            </span>
+            <button
+              className="btn-outline btn-sm"
+              onClick={async () => {
+                await signOut();
+                navigate("/", { replace: true });
+              }}
+            >
+              Salir
+            </button>
+          </div>
+        </header>
 
-      <main className="page-content">
-        <h1 className="page-title">Pedir mercadería</h1>
-        <p className="page-subtitle">
-          Elegí las cantidades y enviá el pedido al depósito.
-        </p>
+        <main className="page-content">
+          <h1 className="page-title">Pedir mercadería</h1>
+          <p className="page-subtitle">
+            Elegí las cantidades y enviá el pedido al depósito.
+          </p>
 
-        <div className="pedidos-grid">
-          <section>
-            <div className="filtro-categoria">
-              <label htmlFor="categoria-filtro">Filtrar por categoría</label>
-              <select
-                id="categoria-filtro"
-                value={categoriaFiltro}
-                onChange={(e) => setCategoriaFiltro(e.target.value)}
-              >
-                <option value="todas">Todas las categorías</option>
-                {categorias.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div className="pedidos-grid">
+            <section>
+              <div className="filtro-categoria">
+                <label htmlFor="categoria-filtro">Filtrar por categoría</label>
+                <select
+                  id="categoria-filtro"
+                  value={categoriaFiltro}
+                  onChange={(e) => setCategoriaFiltro(e.target.value)}
+                >
+                  <option value="todas">Todas las categorías</option>
+                  {categorias.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            {isLoading ? (
-              <p className="muted">Cargando catálogo…</p>
-            ) : productosFiltrados.length === 0 ? (
-              <p className="muted">No hay productos en esta categoría.</p>
-            ) : (
-              <>
-                <ul className="product-grid">
-                  {productosPaginados.map((p) => {
-                    const cant = cantidades[p.id] ?? 0;
-                    const sinStock = p.stock <= 0;
-                    return (
-                      <li key={p.id} className="card product-card">
-                        <ProductImage
-                          path={p.imagen_url}
-                          alt={p.nombre}
-                          className="product-card-image"
-                        />
-                        <div className="product-card-body">
-                          <div className="product-card-head">
-                            <h3 className="product-name">{p.nombre}</h3>
-                            <span className="product-price">
-                              {formatearPrecio(Number(p.precio))}
-                            </span>
+              {isLoading ? (
+                <p className="muted">Cargando catálogo…</p>
+              ) : productosFiltrados.length === 0 ? (
+                <p className="muted">No hay productos en esta categoría.</p>
+              ) : (
+                <>
+                  <ul className="product-grid">
+                    {productosPaginados.map((p) => {
+                      const cant = cantidades[p.id] ?? 0;
+                      const sinStock = p.stock <= 0;
+                      return (
+                        <li key={p.id} className="card product-card">
+                          <ProductImage
+                            path={p.imagen_url}
+                            alt={p.nombre}
+                            className="product-card-image"
+                          />
+                          <div className="product-card-body">
+                            <div className="product-card-head">
+                              <h3 className="product-name">{p.nombre}</h3>
+                              <span className="product-price">
+                                {formatearPrecio(Number(p.precio))}
+                              </span>
+                            </div>
+                            {p.descripcion ? (
+                              <p className="muted small">{p.descripcion}</p>
+                            ) : null}
+                            <p className="muted small">
+                              Stock disponible: {p.stock}
+                            </p>
+                            <div className="qty-control">
+                              <button
+                                type="button"
+                                className="btn-secondary btn-sm"
+                                onClick={() => cambiar(p.id, -1)}
+                                disabled={cant <= 0}
+                              >
+                                −
+                              </button>
+                              <span className="qty-value">{cant}</span>
+                              <button
+                                type="button"
+                                className="btn-secondary btn-sm"
+                                onClick={() => cambiar(p.id, 1)}
+                                disabled={sinStock || cant >= p.stock}
+                              >
+                                +
+                              </button>
+                            </div>
                           </div>
-                          {p.descripcion ? (
-                            <p className="muted small">{p.descripcion}</p>
-                          ) : null}
-                          <p className="muted small">
-                            Stock disponible: {p.stock}
-                          </p>
-                          <div className="qty-control">
+                        </li>
+                      );
+                    })}
+                  </ul>
+
+                  {totalPages > 1 ? (
+                    <div className="pagination">
+                      <button
+                        type="button"
+                        className="btn-outline btn-sm"
+                        onClick={prevPage}
+                        disabled={currentPage === 1}
+                      >
+                        ← Anterior
+                      </button>
+                      <span className="pagination-info">
+                        Página {currentPage} de {totalPages}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn-outline btn-sm"
+                        onClick={nextPage}
+                        disabled={currentPage === totalPages}
+                      >
+                        Siguiente →
+                      </button>
+                    </div>
+                  ) : null}
+                </>
+              )}
+            </section>
+
+            <aside className="card cart-card">
+              <div className="cart-header">
+                <h2 className="card-title">Tu pedido</h2>
+                {seleccionados.length > 0 ? (
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    onClick={abrirModalEditar}
+                  >
+                    Editar
+                  </button>
+                ) : null}
+              </div>
+
+              {seleccionados.length === 0 ? (
+                <p className="muted small">Todavía no elegiste productos.</p>
+              ) : (
+                <ul className="cart-list">
+                  {seleccionados.map((p) => {
+                    const cant = cantidades[p.id] ?? 0;
+                    return (
+                      <li key={p.id} className="cart-item">
+                        <span>
+                          {cant} × {p.nombre}
+                        </span>
+                        <span className="muted">
+                          {formatearPrecio(Number(p.precio) * cant)}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+
+              <p className="cart-total">
+                <span>Total</span>
+                <span>{formatearPrecio(total)}</span>
+              </p>
+
+              <div className="form-field">
+                <label htmlFor="nota">Nota (opcional)</label>
+                <textarea
+                  id="nota"
+                  rows={2}
+                  value={nota}
+                  onChange={(e) => setNota(e.target.value)}
+                  placeholder="Para el local del centro"
+                />
+              </div>
+
+              {mensaje ? (
+                <p className={`form-msg form-msg-${mensaje.tipo}`}>
+                  {mensaje.texto}
+                </p>
+              ) : null}
+
+              <div className="cart-actions">
+                <button
+                  className="btn-primary"
+                  onClick={enviar}
+                  disabled={enviando}
+                >
+                  {enviando ? "Enviando…" : "Enviar pedido"}
+                </button>
+                {seleccionados.length > 0 ? (
+                  <button
+                    className="btn-outline"
+                    onClick={limpiarCarrito}
+                    disabled={enviando}
+                  >
+                    Limpiar
+                  </button>
+                ) : null}
+              </div>
+
+              {avisoWhatsapp ? (
+                <div className="whatsapp-box">
+                  <p className="small">¡Pedido guardado! Avisá a Clarisa:</p>
+                  <a
+                    href={avisoWhatsapp}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-secondary btn-sm whatsapp-btn"
+                  >
+                    Enviar aviso por WhatsApp
+                  </a>
+                </div>
+              ) : null}
+            </aside>
+          </div>
+        </main>
+        <Footer />
+
+        {/* Modal de edición del carrito */}
+        {modalEditarAbierto ? (
+          <div className="modal-overlay" onClick={cerrarModalEditar}>
+            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+              <div className="modal-header">
+                <h2 className="modal-title">Editar pedido</h2>
+                <button
+                  className="modal-close"
+                  onClick={cerrarModalEditar}
+                  aria-label="Cerrar"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="modal-body">
+                <ul className="modal-items-list">
+                  {productos
+                    .filter((p) => (cantidadesEdit[p.id] ?? 0) > 0)
+                    .map((p) => {
+                      const cant = cantidadesEdit[p.id] ?? 0;
+                      const sinStock = p.stock <= 0;
+                      return (
+                        <li key={p.id} className="modal-item">
+                          <span className="modal-item-nombre">{p.nombre}</span>
+                          <div className="modal-item-cantidad">
                             <button
                               type="button"
                               className="btn-secondary btn-sm"
-                              onClick={() => cambiar(p.id, -1)}
+                              onClick={() => cambiarEdit(p.id, -1)}
                               disabled={cant <= 0}
                             >
                               −
@@ -235,149 +445,41 @@ export function Pedidos() {
                             <button
                               type="button"
                               className="btn-secondary btn-sm"
-                              onClick={() => cambiar(p.id, 1)}
+                              onClick={() => cambiarEdit(p.id, 1)}
                               disabled={sinStock || cant >= p.stock}
                             >
                               +
                             </button>
+                            <span className="muted small">
+                              × {formatearPrecio(Number(p.precio))}
+                            </span>
                           </div>
-                        </div>
-                      </li>
-                    );
-                  })}
+                        </li>
+                      );
+                    })}
                 </ul>
-
-                {totalPages > 1 ? (
-                  <div className="pagination">
-                    <button
-                      type="button"
-                      className="btn-outline btn-sm"
-                      onClick={prevPage}
-                      disabled={currentPage === 1}
-                    >
-                      ← Anterior
-                    </button>
-                    <span className="pagination-info">
-                      Página {currentPage} de {totalPages}
-                    </span>
-                    <button
-                      type="button"
-                      className="btn-outline btn-sm"
-                      onClick={nextPage}
-                      disabled={currentPage === totalPages}
-                    >
-                      Siguiente →
-                    </button>
-                  </div>
-                ) : null}
-              </>
-            )}
-          </section>
-
-          <aside className="card cart-card">
-            <h2 className="card-title">Tu pedido</h2>
-
-            {seleccionados.length === 0 ? (
-              <p className="muted small">Todavía no elegiste productos.</p>
-            ) : (
-              <ul className="cart-list">
-                {seleccionados.map((p) => {
-                  const cant = cantidades[p.id] ?? 0;
-                  const sinStock = p.stock <= 0;
-                  return (
-                    <li key={p.id} className="cart-item">
-                      <div className="cart-item-info">
-                        <span className="cart-item-nombre">{p.nombre}</span>
-                        <span className="muted small">
-                          {formatearPrecio(Number(p.precio))} c/u
-                        </span>
-                      </div>
-                      <div className="cart-item-controls">
-                        <button
-                          type="button"
-                          className="btn-secondary btn-sm"
-                          onClick={() => cambiar(p.id, -1)}
-                          disabled={cant <= 0}
-                        >
-                          −
-                        </button>
-                        <span className="qty-value">{cant}</span>
-                        <button
-                          type="button"
-                          className="btn-secondary btn-sm"
-                          onClick={() => cambiar(p.id, 1)}
-                          disabled={sinStock || cant >= p.stock}
-                        >
-                          +
-                        </button>
-                      </div>
-                      <span className="cart-item-subtotal">
-                        {formatearPrecio(Number(p.precio) * cant)}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-
-            <p className="cart-total">
-              <span>Total</span>
-              <span>{formatearPrecio(total)}</span>
-            </p>
-
-            <div className="form-field">
-              <label htmlFor="nota">Nota (opcional)</label>
-              <textarea
-                id="nota"
-                rows={2}
-                value={nota}
-                onChange={(e) => setNota(e.target.value)}
-                placeholder="Para el local del centro"
-              />
-            </div>
-
-            {mensaje ? (
-              <p className={`form-msg form-msg-${mensaje.tipo}`}>
-                {mensaje.texto}
-              </p>
-            ) : null}
-
-            <div className="cart-actions">
-              <button
-                className="btn-primary"
-                onClick={enviar}
-                disabled={enviando}
-              >
-                {enviando ? "Enviando…" : "Enviar pedido"}
-              </button>
-              {seleccionados.length > 0 ? (
-                <button
-                  className="btn-outline"
-                  onClick={limpiarCarrito}
-                  disabled={enviando}
-                >
-                  Limpiar
-                </button>
-              ) : null}
-            </div>
-
-            {avisoWhatsapp ? (
-              <div className="whatsapp-box">
-                <p className="small">¡Pedido guardado! Avisá a Clarisa:</p>
-                <a
-                  href={avisoWhatsapp}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-secondary btn-sm whatsapp-btn"
-                >
-                  Enviar aviso por WhatsApp
-                </a>
               </div>
-            ) : null}
-          </aside>
-        </div>
-      </main>
-      <Footer />
+
+              <div className="modal-footer">
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={cerrarModalEditar}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={guardarEdicion}
+                >
+                  Guardar cambios
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }
