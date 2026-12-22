@@ -219,27 +219,35 @@ export function Stock() {
               />
             </div>
 
-            <div className="stock-filtro-select">
-              <label>Categoría</label>
-              <SelectCustom
+            <div className="filtro-categoria">
+              <label htmlFor="stock-categoria-filtro">Categoría</label>
+              <select
+                id="stock-categoria-filtro"
                 value={filtroCategoria}
-                onChange={setFiltroCategoria}
-                placeholder="Todas las categorías"
-                options={[
-                  { value: "todas", label: "Todas las categorías" },
-                  ...categorias.map((cat) => ({ value: cat, label: cat })),
-                ]}
-              />
+                onChange={(e) => setFiltroCategoria(e.target.value)}
+              >
+                <option value="todas">Todas las categorías</option>
+                {categorias.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            <div className="stock-filtro-select">
-              <label>Estado</label>
-              <SelectCustom
+            <div className="filtro-categoria">
+              <label htmlFor="stock-estado-filtro">Estado</label>
+              <select
+                id="stock-estado-filtro"
                 value={filtroEstado}
-                onChange={setFiltroEstado}
-                placeholder="Todos"
-                options={ESTADOS_STOCK}
-              />
+                onChange={(e) => setFiltroEstado(e.target.value)}
+              >
+                {ESTADOS_STOCK.map((op) => (
+                  <option key={op.value} value={op.value}>
+                    {op.label}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
