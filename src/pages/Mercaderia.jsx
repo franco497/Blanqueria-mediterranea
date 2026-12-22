@@ -12,6 +12,7 @@ import { ProductImage } from "../components/ProductImage";
 import { BackButton } from "../components/BackButton";
 import { Footer } from "../components/Footer";
 import { usePagination } from "../hooks/usePagination";
+import { AppHeader } from "../components/AppHeader";
 
 const vacio = {
   id: null,
@@ -183,12 +184,7 @@ export function Mercaderia() {
   return (
     <div className="mercaderia-page">
       <div className="app-layout">
-        <header className="app-header">
-          <div>
-            <p className="brand-small">Blanquería</p>
-            <h2 className="brand-title">Mediterránea</h2>
-          </div>
-        </header>
+        <AppHeader />
         <main className="page-content">
           <BackButton label="Volver" to="/panel" />
           <h1 className="page-title">Mercadería</h1>
@@ -422,7 +418,8 @@ export function Mercaderia() {
 
                   {productosFiltrados.length === 0 ? (
                     <p className="muted">
-                      No hay productos que coincidan con la búsqueda o categoría.
+                      No hay productos que coincidan con la búsqueda o
+                      categoría.
                     </p>
                   ) : (
                     <>

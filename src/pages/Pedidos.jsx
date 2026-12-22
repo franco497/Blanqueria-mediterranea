@@ -7,6 +7,7 @@ import { listarProductos, formatearPrecio } from "../lib/productos";
 import { ProductImage } from "../components/ProductImage";
 import { Footer } from "../components/Footer";
 import { usePagination } from "../hooks/usePagination";
+import { AppHeader } from "../components/AppHeader";
 
 const WHATSAPP_NUMERO = "5493465506227"; // ajustá si cambia
 const PRODUCTOS_POR_PAGINA = 6; // 2 columnas x 3 filas
@@ -202,26 +203,7 @@ export function Pedidos() {
   return (
     <div className="pedidos-page">
       <div className="app-layout">
-        <header className="app-header">
-          <div>
-            <p className="brand-small">Blanquería</p>
-            <h2 className="brand-title">Mediterránea</h2>
-          </div>
-          <div className="header-actions">
-            <span className="muted small">
-              Hola, {profile?.nombre || "Vendedora"}
-            </span>
-            <button
-              className="btn-outline btn-sm"
-              onClick={async () => {
-                await signOut();
-                navigate("/", { replace: true });
-              }}
-            >
-              Salir
-            </button>
-          </div>
-        </header>
+        <AppHeader />
 
         <main className="page-content">
           <h1 className="page-title">Pedir mercadería</h1>
@@ -259,7 +241,9 @@ export function Pedidos() {
                 </div>
 
                 <div className="filtro-categoria">
-                  <label htmlFor="categoria-filtro">Filtrar por categoría</label>
+                  <label htmlFor="categoria-filtro">
+                    Filtrar por categoría
+                  </label>
                   <select
                     id="categoria-filtro"
                     value={categoriaFiltro}

@@ -6,6 +6,7 @@ import { BackButton } from "../components/BackButton";
 import { Footer } from "../components/Footer";
 import { ModalDetallesVendedora } from "../components/ModalDetallesVendedora";
 import { ModalEditarVendedora } from "../components/ModalEditarVendedora";
+import { AppHeader } from "../components/AppHeader";
 
 export function Equipo() {
   const rol = useRol("admin");
@@ -73,7 +74,7 @@ export function Equipo() {
     try {
       const { data, error } = await supabase.functions.invoke(
         "borrar-vendedora",
-        { body: { id: v.id } }
+        { body: { id: v.id } },
       );
       if (error) throw error;
       setMensaje({ tipo: "ok", texto: "Vendedor/a borrado correctamente." });
@@ -88,7 +89,7 @@ export function Equipo() {
     try {
       const { data, error } = await supabase.functions.invoke(
         "restaurar-vendedora",
-        { body: { id: v.id } }
+        { body: { id: v.id } },
       );
       if (error) throw error;
       setMensaje({ tipo: "ok", texto: "Vendedor/a restaurado correctamente." });
@@ -102,17 +103,7 @@ export function Equipo() {
 
   return (
     <div className="app-layout">
-      <header className="app-header">
-        <div>
-          <p className="brand-small">Blanquería</p>
-          <h2 className="brand-title">Mediterránea</h2>
-        </div>
-        <div className="header-actions">
-          <button className="btn-outline btn-sm" onClick={signOut}>
-            Salir
-          </button>
-        </div>
-      </header>
+      <AppHeader />
       <main className="page-content">
         <BackButton label="Volver" to="/panel" />
         <h1 className="page-title">Equipo</h1>
@@ -169,7 +160,7 @@ export function Equipo() {
           </section>
 
           <section>
-           {/*  <h2 className="section-title">Equipo</h2> */}
+            {/*  <h2 className="section-title">Equipo</h2> */}
 
             {/* Filtro por estado */}
             <div className="filtro-estado">
