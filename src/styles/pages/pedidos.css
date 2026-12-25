@@ -504,3 +504,13 @@ body:has(.pedidos-grid) .modal-footer {
   justify-content: flex-end;
   gap: var(--space-2);
 }
+
+/* Fila de título + botón historial */
+body:has(.pedidos-page) .pedidos-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}

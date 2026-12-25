@@ -1,0 +1,242 @@
+/* src/styles/pages/mis-pedidos.css */
+
+/* Fondo pastel + marca de agua */
+html:has(.mis-pedidos-page) {
+  background: var(--pastel-bg-solid);
+}
+
+body:has(.mis-pedidos-page) {
+  min-height: 100dvh;
+  background: var(--pastel-bg);
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+body:has(.mis-pedidos-page) .mis-pedidos-page {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--pastel-bg);
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+body:has(.mis-pedidos-page) .mis-pedidos-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url("/login-hero.jpg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: min(720px, 80vw);
+  opacity: 0.1;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+body:has(.mis-pedidos-page) #root {
+  position: relative;
+  z-index: 1;
+}
+
+body:has(.mis-pedidos-page) .app-layout {
+  background: transparent;
+}
+
+body:has(.mis-pedidos-page) .mis-pedidos-page > .app-layout {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  background: transparent;
+}
+
+body:has(.mis-pedidos-page) .app-header {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--pastel-border);
+}
+body:has(.mis-pedidos-page) .app-header .brand-small {
+  color: var(--pastel-mint-deep) !important;
+}
+body:has(.mis-pedidos-page) h2.brand-title {
+  color: var(--pastel-teal-text) !important;
+}
+body:has(.mis-pedidos-page) h1.page-title {
+  color: var(--pastel-teal-text) !important;
+  letter-spacing: -0.02em;
+}
+body:has(.mis-pedidos-page) .page-subtitle {
+  color: var(--pastel-muted);
+}
+
+/* Fila de título + botón exportar */
+body:has(.mis-pedidos-page) .mis-pedidos-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+
+/* Tabla */
+body:has(.mis-pedidos-page) .stock-tabla-wrapper {
+  overflow-x: auto;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--pastel-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pastel);
+}
+body:has(.mis-pedidos-page) .stock-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+  font-size: 0.9rem;
+}
+body:has(.mis-pedidos-page) .stock-tabla,
+body:has(.mis-pedidos-page) .stock-tabla *,
+body:has(.mis-pedidos-page) .stock-tabla *::before,
+body:has(.mis-pedidos-page) .stock-tabla *::after {
+  box-sizing: border-box;
+}
+body:has(.mis-pedidos-page) .stock-tabla thead {
+  background: rgba(233, 243, 242, 0.9);
+}
+body:has(.mis-pedidos-page) .stock-tabla th {
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pastel-teal-text);
+  border-bottom: 1px solid var(--pastel-border);
+}
+body:has(.mis-pedidos-page) .stock-tabla td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--pastel-border);
+  color: var(--pastel-ink);
+  vertical-align: top;
+}
+body:has(.mis-pedidos-page) .stock-tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+body:has(.mis-pedidos-page) .stock-tabla tbody tr:hover {
+  background: rgba(233, 243, 242, 0.5);
+}
+
+/* Anchos: Fecha 18% | Productos 40% | Total 12% | Estado 14% | Nota 16% */
+body:has(.mis-pedidos-page) .mis-pedidos-tabla th:nth-child(1),
+body:has(.mis-pedidos-page) .mis-pedidos-tabla td:nth-child(1) {
+  width: 18%;
+  white-space: nowrap;
+}
+body:has(.mis-pedidos-page) .mis-pedidos-tabla th:nth-child(2),
+body:has(.mis-pedidos-page) .mis-pedidos-tabla td:nth-child(2) {
+  width: 40%;
+}
+body:has(.mis-pedidos-page) .mis-pedidos-tabla th.mis-pedidos-col-total,
+body:has(.mis-pedidos-page) .mis-pedidos-tabla td.mis-pedidos-col-total {
+  width: 12%;
+  text-align: right;
+  white-space: nowrap;
+}
+body:has(.mis-pedidos-page) .mis-pedidos-tabla th.mis-pedidos-col-estado,
+body:has(.mis-pedidos-page) .mis-pedidos-tabla td.mis-pedidos-col-estado {
+  width: 14%;
+  text-align: center;
+}
+body:has(.mis-pedidos-page) .mis-pedidos-tabla th:nth-child(5),
+body:has(.mis-pedidos-page) .mis-pedidos-tabla td:nth-child(5) {
+  width: 16%;
+  color: var(--pastel-muted);
+  font-size: 0.85rem;
+}
+
+/* Badge de estado */
+body:has(.mis-pedidos-page) .mis-pedidos-estado {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+body:has(.mis-pedidos-page) .mis-pedidos-estado--pendiente {
+  background: #fde2e2;
+  color: #a85555;
+}
+body:has(.mis-pedidos-page) .mis-pedidos-estado--preparado {
+  background: #fdf3d8;
+  color: #8a6d1f;
+}
+body:has(.mis-pedidos-page) .mis-pedidos-estado--entregado {
+  background: #e6f3ec;
+  color: #3f7a5c;
+}
+
+/* Paginador */
+body:has(.mis-pedidos-page) .pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--pastel-border);
+}
+body:has(.mis-pedidos-page) .pagination-info {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--pastel-teal-text);
+  min-width: 100px;
+  text-align: center;
+}
+body:has(.mis-pedidos-page) .pagination .btn-outline:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------- Estilos de impresión (Exportar PDF) ---------- */
+@media print {
+  body:has(.mis-pedidos-page) .app-header,
+  body:has(.mis-pedidos-page) .page-content > button,
+  body:has(.mis-pedidos-page) .mis-pedidos-title-row button,
+  body:has(.mis-pedidos-page) .filtro-categoria,
+  body:has(.mis-pedidos-page) .pagination,
+  body:has(.mis-pedidos-page) footer {
+    display: none !important;
+  }
+
+  body:has(.mis-pedidos-page) .mis-pedidos-page::before {
+    display: none !important;
+  }
+
+  body:has(.mis-pedidos-page) {
+    background: #fff !important;
+  }
+
+  body:has(.mis-pedidos-page) .stock-tabla-wrapper {
+    box-shadow: none;
+    border: 1px solid #ccc;
+    background: #fff;
+  }
+
+  body:has(.mis-pedidos-page) .stock-tabla th {
+    background: #f0f0f0;
+    color: #000;
+  }
+
+  body:has(.mis-pedidos-page) .stock-tabla td {
+    color: #000;
+  }
+
+  body:has(.mis-pedidos-page) .mis-pedidos-estado {
+    border: 1px solid #999;
+    background: #fff !important;
+    color: #000 !important;
+  }
+}
