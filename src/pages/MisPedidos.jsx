@@ -131,6 +131,7 @@ export function MisPedidos() {
               <option value="entregado">✅ Entregado</option>
             </select>
           </div>
+          <br />
 
           {isLoading ? (
             <p className="muted">Cargando historial…</p>
