@@ -457,3 +457,78 @@ body:has(.pedidos-lista) .pagination .btn-outline:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* ---------- Tabla de entregas (reutiliza estilos de stock-tabla) ---------- */
+body:has(.pedidos-lista) .stock-tabla-wrapper {
+  overflow-x: auto;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--pastel-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pastel);
+}
+body:has(.pedidos-lista) .stock-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+  font-size: 0.9rem;
+}
+body:has(.pedidos-lista) .stock-tabla,
+body:has(.pedidos-lista) .stock-tabla *,
+body:has(.pedidos-lista) .stock-tabla *::before,
+body:has(.pedidos-lista) .stock-tabla *::after {
+  box-sizing: border-box;
+}
+body:has(.pedidos-lista) .stock-tabla thead {
+  background: rgba(233, 243, 242, 0.9);
+}
+body:has(.pedidos-lista) .stock-tabla th {
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pastel-teal-text);
+  border-bottom: 1px solid var(--pastel-border);
+}
+body:has(.pedidos-lista) .stock-tabla td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--pastel-border);
+  color: var(--pastel-ink);
+  vertical-align: top;
+}
+body:has(.pedidos-lista) .stock-tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+body:has(.pedidos-lista) .stock-tabla tbody tr:hover {
+  background: rgba(233, 243, 242, 0.5);
+}
+
+/* Anchos de columna de entregas: Equipo 16% | Fecha 18% | Productos 38% | Total 14% | Nota 14% */
+body:has(.pedidos-lista) .entregas-tabla th:nth-child(1),
+body:has(.pedidos-lista) .entregas-tabla td:nth-child(1) {
+  width: 16%;
+  font-weight: 600;
+}
+body:has(.pedidos-lista) .entregas-tabla th:nth-child(2),
+body:has(.pedidos-lista) .entregas-tabla td:nth-child(2) {
+  width: 18%;
+  white-space: nowrap;
+}
+body:has(.pedidos-lista) .entregas-tabla th:nth-child(3),
+body:has(.pedidos-lista) .entregas-tabla td:nth-child(3) {
+  width: 38%;
+}
+body:has(.pedidos-lista) .entregas-tabla th.entregas-col-total,
+body:has(.pedidos-lista) .entregas-tabla td.entregas-col-total {
+  width: 14%;
+  text-align: right;
+  white-space: nowrap;
+}
+body:has(.pedidos-lista) .entregas-tabla th:nth-child(5),
+body:has(.pedidos-lista) .entregas-tabla td:nth-child(5) {
+  width: 14%;
+  color: var(--pastel-muted);
+  font-size: 0.85rem;
+}

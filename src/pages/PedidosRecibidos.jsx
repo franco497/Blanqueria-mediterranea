@@ -362,45 +362,62 @@ export function PedidosRecibidos() {
               </p>
             ) : (
               <>
-                <ul className="pedidos-lista">
-                  {entregadosPaginados.map((pedido) => {
-                    const total = pedido.pedido_items.reduce(
-                      (acc, i) => acc + Number(i.precio) * i.cantidad,
-                      0,
-                    );
-                    return (
-                      <li
-                        key={pedido.id}
-                        className="card pedido-card entregado"
-                      >
-                        <div className="pedido-head">
-                          <div>
-                            <h3 className="pedido-vendedora">
+                <div className="stock-tabla-wrapper entregas-tabla-wrapper">
+                  <table className="stock-tabla entregas-tabla">
+                    <thead>
+                      <tr>
+                        <th>Equipo</th>
+                        <th>Fecha</th>
+                        <th>Productos</th>
+                        <th className="entregas-col-total">Total</th>
+                        <th>Nota</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {entregadosPaginados.map((pedido) => {
+                        const total = pedido.pedido_items.reduce(
+                          (acc, i) => acc + Number(i.precio) * i.cantidad,
+                          0,
+                        );
+                        return (
+                          <tr key={pedido.id}>
+                            <td
+                              className="entregas-col-equipo"
+                              data-label="Equipo"
+                            >
                               {pedido.vendedora}
-                            </h3>
-                            <p className="muted small">
-                              Entregado ·{" "}
+                            </td>
+                            <td data-label="Fecha">
                               {new Date(pedido.created_at).toLocaleString(
                                 "es-AR",
                               )}
-                            </p>
-                          </div>
-                          <span className="pedido-total-inline">
-                            {formatearPrecio(total)}
-                          </span>
-                        </div>
-                        <p className="muted small">
-                          {pedido.pedido_items
-                            .map((i) => `${i.cantidad} × ${i.nombre}`)
-                            .join(", ")}
-                        </p>
-                        {pedido.nota ? (
-                          <p className="muted small">Nota: {pedido.nota}</p>
-                        ) : null}
-                      </li>
-                    );
-                  })}
-                </ul>
+                            </td>
+                            <td data-label="Productos">
+                              {pedido.pedido_items
+                                .map((i) => `${i.cantidad} × ${i.nombre}`)
+                                .join(", ")}
+                            </td>
+                            <td
+                              className="entregas-col-total"
+                              data-label="Total"
+                            >
+                              <span className="pedido-total-inline">
+                                {formatearPrecio(total)}
+                              </span>
+                            </td>
+                            <td data-label="Nota">
+                              {pedido.nota ? (
+                                pedido.nota
+                              ) : (
+                                <span className="muted">—</span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
 
                 {totalPagesEntregados > 1 ? (
                   <div className="pagination">
