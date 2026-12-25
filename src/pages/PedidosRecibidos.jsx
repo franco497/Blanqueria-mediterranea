@@ -6,6 +6,7 @@ import { formatearPrecio } from "../lib/productos";
 import { BackButton } from "../components/BackButton";
 import { Footer } from "../components/Footer";
 import { AppHeader } from "../components/AppHeader";
+import { usePagination } from "../hooks/usePagination";
 
 const ESTADOS = ["pendiente", "preparado", "entregado"];
 
@@ -14,6 +15,8 @@ const COLORES = {
   preparado: "#b8860b",
   entregado: "#1f6b3b",
 };
+
+const PEDIDOS_POR_PAGINA = 4;
 
 export function PedidosRecibidos() {
   const rol = useRol("admin");
@@ -166,6 +169,24 @@ export function PedidosRecibidos() {
     return entregados.filter((p) => p.vendedora === filtroVendedora);
   }, [entregados, filtroVendedora]);
 
+  // Paginación de pendientes (4 por página)
+  const {
+    currentPage: pagePendientes,
+    totalPages: totalPagesPendientes,
+    currentItems: pendientesPaginados,
+    nextPage: nextPendientes,
+    prevPage: prevPendientes,
+  } = usePagination(pendientes, PEDIDOS_POR_PAGINA);
+
+  // Paginación de entregados filtrados (4 por página)
+  const {
+    currentPage: pageEntregados,
+    totalPages: totalPagesEntregados,
+    currentItems: entregadosPaginados,
+    nextPage: nextEntregados,
+    prevPage: prevEntregados,
+  } = usePagination(entregadosFiltrados, PEDIDOS_POR_PAGINA);
+
   if (rol !== "admin") return null;
 
   return (
@@ -193,85 +214,118 @@ export function PedidosRecibidos() {
               No hay pedidos pendientes ni en preparación.
             </p>
           ) : (
-            <ul className="pedidos-lista">
-              {pendientes.map((pedido) => {
-                const total = pedido.pedido_items.reduce(
-                  (acc, i) => acc + Number(i.precio) * i.cantidad,
-                  0,
-                );
-                return (
-                  <li key={pedido.id} className="card pedido-card">
-                    <div className="pedido-head">
-                      <div>
-                        <h2 className="pedido-vendedora">{pedido.vendedora}</h2>
-                        <p className="muted small">
-                          {new Date(pedido.created_at).toLocaleString("es-AR")}
-                        </p>
-                      </div>
-                      <div className="pedido-acciones">
-                        <button
-                          className="btn-secondary btn-sm"
-                          onClick={() => abrirEdicion(pedido)}
-                        >
-                          Modificar
-                        </button>
-                        <button
-                          className="btn-danger btn-sm"
-                          onClick={() => borrar(pedido.id)}
-                        >
-                          Borrar
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="pedido-estados">
-                      {ESTADOS.map((estado) => {
-                        const activo = pedido.estado === estado;
-                        return (
-                          <button
-                            key={estado}
-                            className={`btn-sm ${activo ? "estado-activo" : "btn-outline"}`}
-                            style={
-                              activo
-                                ? { background: COLORES[estado], color: "#fff" }
-                                : undefined
-                            }
-                            onClick={() => cambiarEstado(pedido.id, estado)}
-                            disabled={activo}
-                          >
-                            {estado.charAt(0).toUpperCase() + estado.slice(1)}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <ul className="pedido-items">
-                      {pedido.pedido_items.map((item) => (
-                        <li key={item.id} className="pedido-item">
-                          <span>
-                            {item.cantidad} × {item.nombre}
-                          </span>
-                          <span className="muted">
-                            {formatearPrecio(
-                              Number(item.precio) * item.cantidad,
+            <>
+              <ul className="pedidos-lista">
+                {pendientesPaginados.map((pedido) => {
+                  const total = pedido.pedido_items.reduce(
+                    (acc, i) => acc + Number(i.precio) * i.cantidad,
+                    0,
+                  );
+                  return (
+                    <li key={pedido.id} className="card pedido-card">
+                      <div className="pedido-head">
+                        <div>
+                          <h2 className="pedido-vendedora">
+                            {pedido.vendedora}
+                          </h2>
+                          <p className="muted small">
+                            {new Date(pedido.created_at).toLocaleString(
+                              "es-AR",
                             )}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
+                          </p>
+                        </div>
+                        <div className="pedido-acciones">
+                          <button
+                            className="btn-secondary btn-sm"
+                            onClick={() => abrirEdicion(pedido)}
+                          >
+                            Modificar
+                          </button>
+                          <button
+                            className="btn-danger btn-sm"
+                            onClick={() => borrar(pedido.id)}
+                          >
+                            Borrar
+                          </button>
+                        </div>
+                      </div>
 
-                    {pedido.nota ? (
-                      <p className="muted small">Nota: {pedido.nota}</p>
-                    ) : null}
+                      <div className="pedido-estados">
+                        {ESTADOS.map((estado) => {
+                          const activo = pedido.estado === estado;
+                          return (
+                            <button
+                              key={estado}
+                              className={`btn-sm ${activo ? "estado-activo" : "btn-outline"}`}
+                              style={
+                                activo
+                                  ? {
+                                      background: COLORES[estado],
+                                      color: "#fff",
+                                    }
+                                  : undefined
+                              }
+                              onClick={() => cambiarEstado(pedido.id, estado)}
+                              disabled={activo}
+                            >
+                              {estado.charAt(0).toUpperCase() + estado.slice(1)}
+                            </button>
+                          );
+                        })}
+                      </div>
 
-                    <p className="pedido-total">
-                      <span>Total</span>
-                      <span>{formatearPrecio(total)}</span>
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
+                      <ul className="pedido-items">
+                        {pedido.pedido_items.map((item) => (
+                          <li key={item.id} className="pedido-item">
+                            <span>
+                              {item.cantidad} × {item.nombre}
+                            </span>
+                            <span className="muted">
+                              {formatearPrecio(
+                                Number(item.precio) * item.cantidad,
+                              )}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      {pedido.nota ? (
+                        <p className="muted small">Nota: {pedido.nota}</p>
+                      ) : null}
+
+                      <p className="pedido-total">
+                        <span>Total</span>
+                        <span>{formatearPrecio(total)}</span>
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {totalPagesPendientes > 1 ? (
+                <div className="pagination">
+                  <button
+                    type="button"
+                    className="btn-outline btn-sm"
+                    onClick={prevPendientes}
+                    disabled={pagePendientes === 1}
+                  >
+                    ← Anterior
+                  </button>
+                  <span className="pagination-info">
+                    Página {pagePendientes} de {totalPagesPendientes}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn-outline btn-sm"
+                    onClick={nextPendientes}
+                    disabled={pagePendientes === totalPagesPendientes}
+                  >
+                    Siguiente →
+                  </button>
+                </div>
+              ) : null}
+            </>
           )}
 
           <section className="entregas-section">
@@ -307,42 +361,71 @@ export function PedidosRecibidos() {
                   : `No hay entregas de "${filtroVendedora}".`}
               </p>
             ) : (
-              <ul className="pedidos-lista">
-                {entregadosFiltrados.map((pedido) => {
-                  const total = pedido.pedido_items.reduce(
-                    (acc, i) => acc + Number(i.precio) * i.cantidad,
-                    0,
-                  );
-                  return (
-                    <li key={pedido.id} className="card pedido-card entregado">
-                      <div className="pedido-head">
-                        <div>
-                          <h3 className="pedido-vendedora">
-                            {pedido.vendedora}
-                          </h3>
-                          <p className="muted small">
-                            Entregado ·{" "}
-                            {new Date(pedido.created_at).toLocaleString(
-                              "es-AR",
-                            )}
-                          </p>
+              <>
+                <ul className="pedidos-lista">
+                  {entregadosPaginados.map((pedido) => {
+                    const total = pedido.pedido_items.reduce(
+                      (acc, i) => acc + Number(i.precio) * i.cantidad,
+                      0,
+                    );
+                    return (
+                      <li
+                        key={pedido.id}
+                        className="card pedido-card entregado"
+                      >
+                        <div className="pedido-head">
+                          <div>
+                            <h3 className="pedido-vendedora">
+                              {pedido.vendedora}
+                            </h3>
+                            <p className="muted small">
+                              Entregado ·{" "}
+                              {new Date(pedido.created_at).toLocaleString(
+                                "es-AR",
+                              )}
+                            </p>
+                          </div>
+                          <span className="pedido-total-inline">
+                            {formatearPrecio(total)}
+                          </span>
                         </div>
-                        <span className="pedido-total-inline">
-                          {formatearPrecio(total)}
-                        </span>
-                      </div>
-                      <p className="muted small">
-                        {pedido.pedido_items
-                          .map((i) => `${i.cantidad} × ${i.nombre}`)
-                          .join(", ")}
-                      </p>
-                      {pedido.nota ? (
-                        <p className="muted small">Nota: {pedido.nota}</p>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
+                        <p className="muted small">
+                          {pedido.pedido_items
+                            .map((i) => `${i.cantidad} × ${i.nombre}`)
+                            .join(", ")}
+                        </p>
+                        {pedido.nota ? (
+                          <p className="muted small">Nota: {pedido.nota}</p>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {totalPagesEntregados > 1 ? (
+                  <div className="pagination">
+                    <button
+                      type="button"
+                      className="btn-outline btn-sm"
+                      onClick={prevEntregados}
+                      disabled={pageEntregados === 1}
+                    >
+                      ← Anterior
+                    </button>
+                    <span className="pagination-info">
+                      Página {pageEntregados} de {totalPagesEntregados}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn-outline btn-sm"
+                      onClick={nextEntregados}
+                      disabled={pageEntregados === totalPagesEntregados}
+                    >
+                      Siguiente →
+                    </button>
+                  </div>
+                ) : null}
+              </>
             )}
           </section>
         </main>
