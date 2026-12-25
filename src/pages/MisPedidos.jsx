@@ -7,6 +7,7 @@ import { formatearPrecio } from "../lib/productos";
 import { Footer } from "../components/Footer";
 import { AppHeader } from "../components/AppHeader";
 import { usePagination } from "../hooks/usePagination";
+import { generarPDFHistorialVentas } from "../services/historialVentasService";
 
 const PEDIDOS_POR_PAGINA = 10;
 
@@ -61,7 +62,19 @@ export function MisPedidos() {
   } = usePagination(pedidosFiltrados, PEDIDOS_POR_PAGINA);
 
   function exportarPDF() {
-    window.print();
+    generarPDFHistorialVentas(pedidosFiltrados, {
+      vendedora: profile?.nombre ?? "Vendedora",
+      totalPedidos: pedidosFiltrados.length,
+      totalMonto: pedidosFiltrados.reduce(
+        (acc, p) =>
+          acc +
+          p.pedido_items.reduce(
+            (s, i) => s + Number(i.precio) * i.cantidad,
+            0,
+          ),
+        0,
+      ),
+    });
   }
 
   if (rol !== "ventas") return null;
@@ -118,7 +131,6 @@ export function MisPedidos() {
               <option value="entregado">✅ Entregado</option>
             </select>
           </div>
-          <br />
 
           {isLoading ? (
             <p className="muted">Cargando historial…</p>
