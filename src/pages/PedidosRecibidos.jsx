@@ -7,6 +7,16 @@ import { BackButton } from "../components/BackButton";
 import { Footer } from "../components/Footer";
 import { AppHeader } from "../components/AppHeader";
 import { usePagination } from "../hooks/usePagination";
+import { ModalRegistrarEntrega } from "../components/ModalRegistrarEntrega";
+import {
+  listarEntregas,
+  borrarEntrega,
+} from "../services/entregasService";
+import {
+  calcularLiquidacion,
+  rangoMesCalendario,
+  formatearMoneda,
+} from "../lib/comisiones";
 
 const ESTADOS = ["pendiente", "preparado", "entregado"];
 
@@ -18,6 +28,10 @@ const COLORES = {
 
 const PEDIDOS_POR_PAGINA = 4;
 
+function mesActualISO() {
+  return new Date().toISOString().slice(0, 7); // YYYY-MM
+}
+
 export function PedidosRecibidos() {
   const rol = useRol("admin");
   const { signOut, profile } = useAuth();
@@ -27,6 +41,12 @@ export function PedidosRecibidos() {
   const [editando, setEditando] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const [filtroVendedora, setFiltroVendedora] = useState("todas");
+  const [periodo, setPeriodo] = useState(mesActualISO());
+  const [entregas, setEntregas] = useState([]);
+  const [cargandoEntregas, setCargandoEntregas] = useState(false);
+  const [modalEntrega, setModalEntrega] = useState(null); // { vendedora } o null
+  const [entregaEditando, setEntregaEditando] = useState(null);
+  const [mensajeEntrega, setMensajeEntrega] = useState(null);
 
   async function cargar() {
     setIsLoading(true);
@@ -53,6 +73,36 @@ export function PedidosRecibidos() {
   useEffect(() => {
     if (rol === "admin") cargar();
   }, [rol]);
+
+  // Rango del mes seleccionado
+  const rango = useMemo(() => {
+    const [year, month] = periodo.split("-").map(Number);
+    return rangoMesCalendario(new Date(year, month - 1, 15));
+  }, [periodo]);
+
+  // Cargar entregas cuando cambia vendedora o período
+  useEffect(() => {
+    if (rol !== "admin") return;
+    if (filtroVendedora === "todas") {
+      setEntregas([]);
+      return;
+    }
+    (async () => {
+      setCargandoEntregas(true);
+      try {
+        const data = await listarEntregas(filtroVendedora, rango);
+        setEntregas(data);
+      } catch (e) {
+        console.error(e);
+        setMensajeEntrega({
+          tipo: "error",
+          texto: "No se pudieron cargar las entregas.",
+        });
+      } finally {
+        setCargandoEntregas(false);
+      }
+    })();
+  }, [rol, filtroVendedora, rango]);
 
   async function cambiarEstado(id, estado) {
     try {
@@ -113,7 +163,7 @@ export function PedidosRecibidos() {
         cantidad: i.cantidad,
       }));
 
-      const { data, error } = await supabase.rpc("actualizar_pedido", {
+      const { error } = await supabase.rpc("actualizar_pedido", {
         _pedido_id: editando.id,
         _items: items,
       });
@@ -149,6 +199,45 @@ export function PedidosRecibidos() {
     }
   }
 
+  async function eliminarEntrega(entrega) {
+    if (!confirm(`¿Borrar la entrega de ${formatearMoneda(entrega.monto)}?`))
+      return;
+    try {
+      await borrarEntrega(entrega.id);
+      setEntregas((prev) => prev.filter((e) => e.id !== entrega.id));
+      setMensajeEntrega({ tipo: "ok", texto: "Entrega borrada." });
+    } catch (e) {
+      console.error(e);
+      setMensajeEntrega({ tipo: "error", texto: e.message });
+    }
+  }
+
+  function abrirModalEntrega(vendedora) {
+    setEntregaEditando(null);
+    setModalEntrega({ vendedora });
+  }
+
+  function abrirEdicionEntrega(entrega) {
+    setEntregaEditando(entrega);
+    setModalEntrega({ vendedora: entrega.vendedora });
+  }
+
+  function cerrarModalEntrega() {
+    setModalEntrega(null);
+    setEntregaEditando(null);
+  }
+
+  async function onEntregaGuardada() {
+    if (filtroVendedora === "todas") return;
+    try {
+      const data = await listarEntregas(filtroVendedora, rango);
+      setEntregas(data);
+      setMensajeEntrega({ tipo: "ok", texto: "Entrega guardada." });
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
   const pendientes = useMemo(
     () => pedidos.filter((p) => p.estado !== "entregado"),
     [pedidos],
@@ -169,7 +258,34 @@ export function PedidosRecibidos() {
     return entregados.filter((p) => p.vendedora === filtroVendedora);
   }, [entregados, filtroVendedora]);
 
-  // Paginación de pendientes (4 por página)
+  // Liquidación del período para la vendedora filtrada
+  const entregadosDelPeriodo = useMemo(() => {
+    if (filtroVendedora === "todas") return [];
+    return entregadosFiltrados.filter((p) => {
+      const f = new Date(p.created_at).toISOString().slice(0, 10);
+      return f >= rango.desde && f <= rango.hasta;
+    });
+  }, [entregadosFiltrados, rango, filtroVendedora]);
+
+  const subtotalPeriodo = useMemo(
+    () =>
+      entregadosDelPeriodo.reduce(
+        (acc, p) =>
+          acc +
+          p.pedido_items.reduce(
+            (s, i) => s + Number(i.precio) * i.cantidad,
+            0,
+          ),
+        0,
+      ),
+    [entregadosDelPeriodo],
+  );
+
+  const liquidacion = useMemo(
+    () => calcularLiquidacion({ subtotal: subtotalPeriodo, entregas }),
+    [subtotalPeriodo, entregas],
+  );
+
   const {
     currentPage: pagePendientes,
     totalPages: totalPagesPendientes,
@@ -178,7 +294,6 @@ export function PedidosRecibidos() {
     prevPage: prevPendientes,
   } = usePagination(pendientes, PEDIDOS_POR_PAGINA);
 
-  // Paginación de entregados filtrados (4 por página)
   const {
     currentPage: pageEntregados,
     totalPages: totalPagesEntregados,
@@ -337,22 +452,170 @@ export function PedidosRecibidos() {
                   viejo.
                 </p>
               </div>
-              <div className="filtro-vendedora">
-                <label htmlFor="filtro-vendedora">Filtrar por equipo</label>
-                <select
-                  id="filtro-vendedora"
-                  value={filtroVendedora}
-                  onChange={(e) => setFiltroVendedora(e.target.value)}
-                >
-                  <option value="todas">Todos los equipos</option>
-                  {vendedorasEntregados.map((v) => (
-                    <option key={v} value={v}>
-                      {v}
-                    </option>
-                  ))}
-                </select>
+              <div className="entregas-filtros">
+                <div className="filtro-vendedora">
+                  <label htmlFor="filtro-vendedora">Filtrar por equipo</label>
+                  <select
+                    id="filtro-vendedora"
+                    value={filtroVendedora}
+                    onChange={(e) => setFiltroVendedora(e.target.value)}
+                  >
+                    <option value="todas">Todos los equipos</option>
+                    {vendedorasEntregados.map((v) => (
+                      <option key={v} value={v}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="filtro-vendedora">
+                  <label htmlFor="filtro-periodo">Período</label>
+                  <input
+                    id="filtro-periodo"
+                    type="month"
+                    value={periodo}
+                    onChange={(e) => setPeriodo(e.target.value)}
+                  />
+                </div>
               </div>
             </div>
+
+            {filtroVendedora !== "todas" ? (
+              <>
+                <div className="liquidacion-cards">
+                  <div className="liquidacion-card">
+                    <span>Subtotal bruto</span>
+                    <strong>{formatearMoneda(subtotalPeriodo)}</strong>
+                  </div>
+                  <div className="liquidacion-card">
+                    <span>
+                      Ganancia vendedora ({Math.round(liquidacion.tasa * 100)}%)
+                    </span>
+                    <strong>
+                      {formatearMoneda(liquidacion.gananciaVendedor)}
+                    </strong>
+                  </div>
+                  <div className="liquidacion-card">
+                    <span>Neto admin</span>
+                    <strong>{formatearMoneda(liquidacion.netoAdmin)}</strong>
+                  </div>
+                  <div className="liquidacion-card">
+                    <span>Total entregado</span>
+                    <strong>
+                      {formatearMoneda(liquidacion.totalEntregado)}
+                    </strong>
+                  </div>
+                  <div
+                    className={`liquidacion-card liquidacion-card--saldo ${
+                      liquidacion.saldoPendiente > 0
+                        ? "liquidacion-card--pendiente"
+                        : "liquidacion-card--saldado"
+                    }`}
+                  >
+                    <span>Saldo pendiente</span>
+                    <strong>
+                      {formatearMoneda(liquidacion.saldoPendiente)}
+                    </strong>
+                  </div>
+                </div>
+
+                <div className="entregas-subsection">
+                  <div className="entregas-subsection-header">
+                    <h3 className="subsection-title">
+                      Entregas del período
+                    </h3>
+                    <button
+                      type="button"
+                      className="btn-primary btn-sm"
+                      onClick={() => abrirModalEntrega(filtroVendedora)}
+                    >
+                      + Registrar entrega
+                    </button>
+                  </div>
+
+                  {mensajeEntrega ? (
+                    <p className={`form-msg form-msg-${mensajeEntrega.tipo}`}>
+                      {mensajeEntrega.texto}
+                    </p>
+                  ) : null}
+
+                  {cargandoEntregas ? (
+                    <p className="muted">Cargando entregas…</p>
+                  ) : entregas.length === 0 ? (
+                    <p className="muted small">
+                      No hay entregas registradas para este equipo en el
+                      período.
+                    </p>
+                  ) : (
+                    <div className="stock-tabla-wrapper entregas-tabla-wrapper">
+                      <table className="stock-tabla entregas-tabla">
+                        <thead>
+                          <tr>
+                            <th>Fecha</th>
+                            <th>Método</th>
+                            <th className="entregas-col-total">Monto</th>
+                            <th>Nota</th>
+                            <th className="entregas-col-acciones">
+                              Acciones
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {entregas.map((e) => (
+                            <tr key={e.id}>
+                              <td data-label="Fecha">
+                                {new Date(
+                                  e.fecha_entrega + "T12:00:00",
+                                ).toLocaleDateString("es-AR")}
+                              </td>
+                              <td data-label="Método">
+                                {e.metodo === "transferencia"
+                                  ? "Transferencia"
+                                  : "Efectivo"}
+                              </td>
+                              <td
+                                className="entregas-col-total"
+                                data-label="Monto"
+                              >
+                                {formatearMoneda(e.monto)}
+                              </td>
+                              <td data-label="Nota">
+                                {e.nota ? (
+                                  e.nota
+                                ) : (
+                                  <span className="muted">—</span>
+                                )}
+                              </td>
+                              <td
+                                className="entregas-col-acciones"
+                                data-label="Acciones"
+                              >
+                                <button
+                                  className="btn-secondary btn-sm"
+                                  onClick={() => abrirEdicionEntrega(e)}
+                                >
+                                  Editar
+                                </button>
+                                <button
+                                  className="btn-danger btn-sm"
+                                  onClick={() => eliminarEntrega(e)}
+                                >
+                                  Borrar
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : (
+              <p className="muted small">
+                Elegí un equipo para ver la liquidación y las entregas.
+              </p>
+            )}
 
             {entregadosFiltrados.length === 0 ? (
               <p className="muted">
@@ -544,6 +807,16 @@ export function PedidosRecibidos() {
               </div>
             </div>
           </div>
+        ) : null}
+
+        {/* Modal de entrega */}
+        {modalEntrega ? (
+          <ModalRegistrarEntrega
+            vendedora={modalEntrega.vendedora}
+            entrega={entregaEditando}
+            onClose={cerrarModalEntrega}
+            onGuardado={onEntregaGuardada}
+          />
         ) : null}
       </div>
     </div>
