@@ -22,6 +22,7 @@ import "./styles/organisms/login-hero.css";
 import "./styles/organisms/navbar.css";
 import "./styles/organisms/footer.css";
 import "./styles/organisms/modal-entrega.css";
+import "./styles/organisms/modal-detalle-pedido.css";
 
 // Templates
 import "./styles/templates/auth-layout.css";

@@ -8,8 +8,19 @@ import { Footer } from "../components/Footer";
 import { AppHeader } from "../components/AppHeader";
 import { usePagination } from "../hooks/usePagination";
 import { generarPDFHistorialVentas } from "../services/historialVentasService";
+import { listarEntregas } from "../services/entregasService";
+import { ModalDetallePedido } from "../components/ModalDetallePedido";
+import {
+  calcularLiquidacion,
+  rangoMesCalendario,
+  formatearMoneda,
+} from "../lib/comisiones";
 
 const PEDIDOS_POR_PAGINA = 10;
+
+function mesActualISO() {
+  return new Date().toISOString().slice(0, 7);
+}
 
 export function MisPedidos() {
   const rol = useRol("ventas");
@@ -20,6 +31,10 @@ export function MisPedidos() {
   const [isLoading, setIsLoading] = useState(true);
   const [mensaje, setMensaje] = useState(null);
   const [filtroEstado, setFiltroEstado] = useState("todos");
+  const [periodo, setPeriodo] = useState(mesActualISO());
+  const [entregas, setEntregas] = useState([]);
+  const [cargandoEntregas, setCargandoEntregas] = useState(false);
+  const [pedidoDetalle, setPedidoDetalle] = useState(null);
 
   async function cargar() {
     setIsLoading(true);
@@ -48,6 +63,50 @@ export function MisPedidos() {
     if (rol === "ventas" && profile?.nombre) cargar();
   }, [rol, profile?.nombre]);
 
+  const rango = useMemo(() => {
+    const [year, month] = periodo.split("-").map(Number);
+    return rangoMesCalendario(new Date(year, month - 1, 15));
+  }, [periodo]);
+
+  useEffect(() => {
+    if (rol !== "ventas" || !profile?.nombre) return;
+    (async () => {
+      setCargandoEntregas(true);
+      try {
+        const data = await listarEntregas(profile.nombre, rango);
+        setEntregas(data);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setCargandoEntregas(false);
+      }
+    })();
+  }, [rol, profile?.nombre, rango]);
+
+  const entregadosDelPeriodo = useMemo(() => {
+    return pedidos.filter((p) => {
+      if (p.estado !== "entregado") return false;
+      const f = new Date(p.created_at).toISOString().slice(0, 10);
+      return f >= rango.desde && f <= rango.hasta;
+    });
+  }, [pedidos, rango]);
+
+  const subtotalPeriodo = useMemo(
+    () =>
+      entregadosDelPeriodo.reduce(
+        (acc, p) =>
+          acc +
+          p.pedido_items.reduce((s, i) => s + Number(i.precio) * i.cantidad, 0),
+        0,
+      ),
+    [entregadosDelPeriodo],
+  );
+
+  const liquidacion = useMemo(
+    () => calcularLiquidacion({ subtotal: subtotalPeriodo, entregas }),
+    [subtotalPeriodo, entregas],
+  );
+
   const pedidosFiltrados = useMemo(() => {
     if (filtroEstado === "todos") return pedidos;
     return pedidos.filter((p) => p.estado === filtroEstado);
@@ -64,16 +123,12 @@ export function MisPedidos() {
   function exportarPDF() {
     generarPDFHistorialVentas(pedidosFiltrados, {
       vendedora: profile?.nombre ?? "Vendedora",
-      totalPedidos: pedidosFiltrados.length,
-      totalMonto: pedidosFiltrados.reduce(
-        (acc, p) =>
-          acc +
-          p.pedido_items.reduce(
-            (s, i) => s + Number(i.precio) * i.cantidad,
-            0,
-          ),
-        0,
-      ),
+      periodo: new Date(periodo + "-15").toLocaleDateString("es-AR", {
+        month: "long",
+        year: "numeric",
+      }),
+      liquidacion,
+      entregas,
     });
   }
 
@@ -116,22 +171,65 @@ export function MisPedidos() {
             </p>
           ) : null}
 
-          <div className="filtro-categoria">
-            <label htmlFor="filtro-estado-historial">
-              Filtrar por estado
-            </label>
-            <select
-              id="filtro-estado-historial"
-              value={filtroEstado}
-              onChange={(e) => setFiltroEstado(e.target.value)}
-            >
-              <option value="todos">📋 Todos</option>
-              <option value="pendiente">⏳ Pendiente</option>
-              <option value="preparado">📦 Preparado</option>
-              <option value="entregado">✅ Entregado</option>
-            </select>
+          {/* Filtros: período + estado */}
+          <div className="mis-pedidos-filtros">
+            <div className="filtro-categoria">
+              <label htmlFor="filtro-periodo">Período</label>
+              <input
+                id="filtro-periodo"
+                type="month"
+                value={periodo}
+                onChange={(e) => setPeriodo(e.target.value)}
+              />
+            </div>
+            <div className="filtro-categoria">
+              <label htmlFor="filtro-estado-historial">
+                Filtrar por estado
+              </label>
+              <select
+                id="filtro-estado-historial"
+                value={filtroEstado}
+                onChange={(e) => setFiltroEstado(e.target.value)}
+              >
+                <option value="todos">📋 Todos</option>
+                <option value="pendiente">⏳ Pendiente</option>
+                <option value="preparado">📦 Preparado</option>
+                <option value="entregado">✅ Entregado</option>
+              </select>
+            </div>
           </div>
-          <br />
+
+          {/* Cards de liquidación */}
+          <div className="liquidacion-cards">
+            <div className="liquidacion-card">
+              <span>Total vendido (entregados)</span>
+              <strong>{formatearMoneda(subtotalPeriodo)}</strong>
+            </div>
+            <div className="liquidacion-card">
+              <span>
+                Ganancia estimada ({Math.round(liquidacion.tasa * 100)}%)
+              </span>
+              <strong>{formatearMoneda(liquidacion.gananciaVendedor)}</strong>
+            </div>
+            <div className="liquidacion-card">
+              <span>A pagar al admin</span>
+              <strong>{formatearMoneda(liquidacion.netoAdmin)}</strong>
+            </div>
+            <div className="liquidacion-card">
+              <span>Entregas realizadas</span>
+              <strong>{formatearMoneda(liquidacion.totalEntregado)}</strong>
+            </div>
+            <div
+              className={`liquidacion-card liquidacion-card--saldo ${
+                liquidacion.saldoPendiente > 0
+                  ? "liquidacion-card--pendiente"
+                  : "liquidacion-card--saldado"
+              }`}
+            >
+              <span>Saldo pendiente</span>
+              <strong>{formatearMoneda(liquidacion.saldoPendiente)}</strong>
+            </div>
+          </div>
 
           {isLoading ? (
             <p className="muted">Cargando historial…</p>
@@ -152,6 +250,7 @@ export function MisPedidos() {
                       <th className="mis-pedidos-col-total">Total</th>
                       <th className="mis-pedidos-col-estado">Estado</th>
                       <th>Nota</th>
+                      <th className="mis-pedidos-col-acciones">Acciones</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -197,6 +296,18 @@ export function MisPedidos() {
                               <span className="muted">—</span>
                             )}
                           </td>
+                          <td
+                            className="mis-pedidos-col-acciones"
+                            data-label="Acciones"
+                          >
+                            <button
+                              type="button"
+                              className="btn-secondary btn-sm"
+                              onClick={() => setPedidoDetalle(pedido)}
+                            >
+                              Ver detalle
+                            </button>
+                          </td>
                         </tr>
                       );
                     })}
@@ -229,8 +340,67 @@ export function MisPedidos() {
               ) : null}
             </>
           )}
+
+          {/* Entregas registradas (solo lectura) */}
+          <section className="mis-pedidos-entregas">
+            <h2 className="section-title">Entregas registradas</h2>
+            <p className="muted small">
+              Pagos que registró Clarisa a tu favor en este período.
+            </p>
+
+            {cargandoEntregas ? (
+              <p className="muted">Cargando entregas…</p>
+            ) : entregas.length === 0 ? (
+              <p className="muted small">
+                No hay entregas registradas en el período.
+              </p>
+            ) : (
+              <div className="stock-tabla-wrapper entregas-tabla-wrapper">
+                <table className="stock-tabla entregas-tabla">
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Método</th>
+                      <th className="entregas-col-total">Monto</th>
+                      <th>Nota</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {entregas.map((e) => (
+                      <tr key={e.id}>
+                        <td data-label="Fecha">
+                          {new Date(
+                            e.fecha_entrega + "T12:00:00",
+                          ).toLocaleDateString("es-AR")}
+                        </td>
+                        <td data-label="Método">
+                          {e.metodo === "transferencia"
+                            ? "Transferencia"
+                            : "Efectivo"}
+                        </td>
+                        <td className="entregas-col-total" data-label="Monto">
+                          {formatearMoneda(e.monto)}
+                        </td>
+                        <td data-label="Nota">
+                          {e.nota ? e.nota : <span className="muted">—</span>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
         </main>
         <Footer />
+
+        {/* Modal de detalle de pedido */}
+        {pedidoDetalle ? (
+          <ModalDetallePedido
+            pedido={pedidoDetalle}
+            onClose={() => setPedidoDetalle(null)}
+          />
+        ) : null}
       </div>
     </div>
   );

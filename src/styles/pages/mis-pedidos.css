@@ -240,3 +240,10 @@ body:has(.mis-pedidos-page) .pagination .btn-outline:disabled {
     color: #000 !important;
   }
 }
+
+body:has(.mis-pedidos-page) .mis-pedidos-tabla th.mis-pedidos-col-acciones,
+body:has(.mis-pedidos-page) .mis-pedidos-tabla td.mis-pedidos-col-acciones {
+  width: 110px;
+  text-align: center;
+  white-space: nowrap;
+}

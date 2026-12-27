@@ -8,15 +8,13 @@ import { Footer } from "../components/Footer";
 import { AppHeader } from "../components/AppHeader";
 import { usePagination } from "../hooks/usePagination";
 import { ModalRegistrarEntrega } from "../components/ModalRegistrarEntrega";
-import {
-  listarEntregas,
-  borrarEntrega,
-} from "../services/entregasService";
+import { listarEntregas, borrarEntrega } from "../services/entregasService";
 import {
   calcularLiquidacion,
   rangoMesCalendario,
   formatearMoneda,
 } from "../lib/comisiones";
+import { ModalDetallePedido } from "../components/ModalDetallePedido";
 
 const ESTADOS = ["pendiente", "preparado", "entregado"];
 
@@ -47,6 +45,7 @@ export function PedidosRecibidos() {
   const [modalEntrega, setModalEntrega] = useState(null); // { vendedora } o null
   const [entregaEditando, setEntregaEditando] = useState(null);
   const [mensajeEntrega, setMensajeEntrega] = useState(null);
+  const [pedidoDetalle, setPedidoDetalle] = useState(null);
 
   async function cargar() {
     setIsLoading(true);
@@ -272,10 +271,7 @@ export function PedidosRecibidos() {
       entregadosDelPeriodo.reduce(
         (acc, p) =>
           acc +
-          p.pedido_items.reduce(
-            (s, i) => s + Number(i.precio) * i.cantidad,
-            0,
-          ),
+          p.pedido_items.reduce((s, i) => s + Number(i.precio) * i.cantidad, 0),
         0,
       ),
     [entregadosDelPeriodo],
@@ -447,6 +443,7 @@ export function PedidosRecibidos() {
             <div className="entregas-header">
               <div>
                 <h2 className="section-title">Registro de entregas</h2>
+                <br />
                 <p className="muted small">
                   Historial de pedidos entregados, del más reciente al más
                   viejo.
@@ -521,9 +518,7 @@ export function PedidosRecibidos() {
 
                 <div className="entregas-subsection">
                   <div className="entregas-subsection-header">
-                    <h3 className="subsection-title">
-                      Entregas del período
-                    </h3>
+                    <h3 className="subsection-title">Entregas del período</h3>
                     <button
                       type="button"
                       className="btn-primary btn-sm"
@@ -555,9 +550,7 @@ export function PedidosRecibidos() {
                             <th>Método</th>
                             <th className="entregas-col-total">Monto</th>
                             <th>Nota</th>
-                            <th className="entregas-col-acciones">
-                              Acciones
-                            </th>
+                            <th className="entregas-col-acciones">Acciones</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -616,6 +609,7 @@ export function PedidosRecibidos() {
                 Elegí un equipo para ver la liquidación y las entregas.
               </p>
             )}
+            <br />
 
             {entregadosFiltrados.length === 0 ? (
               <p className="muted">
@@ -634,6 +628,7 @@ export function PedidosRecibidos() {
                         <th>Productos</th>
                         <th className="entregas-col-total">Total</th>
                         <th>Nota</th>
+                        <th className="entregas-col-acciones">Acciones</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -674,6 +669,18 @@ export function PedidosRecibidos() {
                               ) : (
                                 <span className="muted">—</span>
                               )}
+                            </td>
+                            <td
+                              className="entregas-col-acciones"
+                              data-label="Acciones"
+                            >
+                              <button
+                                type="button"
+                                className="btn-secondary btn-sm"
+                                onClick={() => setPedidoDetalle(pedido)}
+                              >
+                                Ver detalle
+                              </button>
                             </td>
                           </tr>
                         );
@@ -816,6 +823,14 @@ export function PedidosRecibidos() {
             entrega={entregaEditando}
             onClose={cerrarModalEntrega}
             onGuardado={onEntregaGuardada}
+          />
+        ) : null}
+
+        {/* Modal de detalle de pedido */}
+        {pedidoDetalle ? (
+          <ModalDetallePedido
+            pedido={pedidoDetalle}
+            onClose={() => setPedidoDetalle(null)}
           />
         ) : null}
       </div>
