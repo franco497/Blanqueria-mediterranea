@@ -533,6 +533,7 @@ export function PedidosRecibidos() {
                       {mensajeEntrega.texto}
                     </p>
                   ) : null}
+                  <br />
 
                   {cargandoEntregas ? (
                     <p className="muted">Cargando entregas…</p>

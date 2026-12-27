@@ -572,3 +572,7 @@ create policy "entregas_write_admin"
       where id = auth.uid() and rol = 'admin'
     )
   );
+
+// para que no falle el insert a la tabla entrega_vendedoras
+
+grant select, insert, update, delete on table public.entregas_vendedora to authenticated;
