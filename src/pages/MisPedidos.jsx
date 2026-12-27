@@ -344,7 +344,7 @@ export function MisPedidos() {
               ) : null}
             </>
           )}
-
+          <br />
           {/* Entregas registradas (solo lectura) */}
           <section className="mis-pedidos-entregas">
             <h2 className="section-title">Entregas registradas</h2>

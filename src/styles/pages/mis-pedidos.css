@@ -287,3 +287,187 @@ body:has(.mis-pedidos-page) .liquidacion-card--pendiente strong {
 body:has(.mis-pedidos-page) .liquidacion-card--saldado strong {
   color: #3f7a5c;
 }
+
+/* ---------- Filtros ---------- */
+body:has(.mis-pedidos-page) .mis-pedidos-filtros {
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin-bottom: var(--space-4);
+}
+body:has(.mis-pedidos-page) .mis-pedidos-filtros .filtro-categoria {
+  width: 240px;
+  max-width: 100%;
+}
+body:has(.mis-pedidos-page) .mis-pedidos-filtros .filtro-categoria label {
+  display: block;
+  margin-bottom: 0.4rem;
+  padding-left: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pastel-teal-text);
+}
+body:has(.mis-pedidos-page)
+  .mis-pedidos-filtros
+  .filtro-categoria
+  input[type="month"] {
+  width: 100%;
+  height: 42px;
+  padding: 0 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--pastel-teal-text);
+  background: var(--pastel-mint-soft);
+  border: 1.5px solid var(--pastel-border);
+  border-radius: var(--radius-pill);
+  outline: none;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+body:has(.mis-pedidos-page)
+  .mis-pedidos-filtros
+  .filtro-categoria
+  input[type="month"]:hover {
+  background: var(--pastel-mint);
+  border-color: var(--pastel-mint-deep);
+}
+body:has(.mis-pedidos-page)
+  .mis-pedidos-filtros
+  .filtro-categoria
+  input[type="month"]:focus {
+  background: var(--pastel-white);
+  border-color: var(--pastel-mint-deep);
+  box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.25);
+}
+body:has(.mis-pedidos-page) .mis-pedidos-filtros .filtro-categoria select {
+  width: 100%;
+  height: 42px;
+  padding: 0 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--pastel-teal-text);
+  background: var(--pastel-mint-soft);
+  border: 1.5px solid var(--pastel-border);
+  border-radius: var(--radius-pill);
+  outline: none;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+body:has(.mis-pedidos-page)
+  .mis-pedidos-filtros
+  .filtro-categoria
+  select:hover {
+  background: var(--pastel-mint);
+  border-color: var(--pastel-mint-deep);
+}
+body:has(.mis-pedidos-page)
+  .mis-pedidos-filtros
+  .filtro-categoria
+  select:focus {
+  background: var(--pastel-white);
+  border-color: var(--pastel-mint-deep);
+  box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.25);
+}
+
+/* ---------- Modal (overlay + content) ---------- */
+body:has(.mis-pedidos-page) .modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(43, 47, 51, 0.5);
+  backdrop-filter: blur(4px);
+  padding: var(--space-4);
+}
+body:has(.mis-pedidos-page) .modal-content {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--pastel-white);
+  border: 1px solid var(--pastel-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pastel);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+body:has(.mis-pedidos-page) .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+body:has(.mis-pedidos-page) .modal-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--pastel-teal-text);
+}
+body:has(.mis-pedidos-page) .modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 1rem;
+  color: var(--pastel-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+body:has(.mis-pedidos-page) .modal-close:hover {
+  background: var(--pastel-mint-soft);
+  color: var(--pastel-ink);
+}
+body:has(.mis-pedidos-page) .modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+body:has(.mis-pedidos-page) .modal-field {
+  font-size: 0.9rem;
+  color: var(--pastel-ink);
+  padding: var(--space-3);
+  background: var(--pastel-mint-soft);
+  border-radius: var(--radius-sm);
+  margin: 0;
+}
+body:has(.mis-pedidos-page) .modal-field strong {
+  color: var(--pastel-teal-text);
+  font-weight: 600;
+  margin-right: 0.5rem;
+}
+body:has(.mis-pedidos-page) .modal-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+body:has(.mis-pedidos-page) .modal-items label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pastel-teal-text);
+  padding-left: 0.4rem;
+}
+body:has(.mis-pedidos-page) .modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
