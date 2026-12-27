@@ -1,0 +1,38 @@
+/* src/styles/organisms/modal-detalle-pedido.css */
+.modal-detalle-pedido .detalle-items-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.modal-detalle-pedido .detalle-items-tabla th {
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pastel-teal-text);
+  border-bottom: 1px solid var(--pastel-border);
+}
+.modal-detalle-pedido .detalle-items-tabla td {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--pastel-border);
+  color: var(--pastel-ink);
+}
+.modal-detalle-pedido .detalle-items-tabla tfoot td {
+  border-bottom: none;
+  padding-top: 0.6rem;
+  color: var(--pastel-teal-text);
+}
+.modal-detalle-pedido .detalle-items-tabla th:first-child,
+.modal-detalle-pedido .detalle-items-tabla td:first-child {
+  text-align: center;
+  width: 50px;
+}
+.modal-detalle-pedido .detalle-items-tabla th:nth-child(3),
+.modal-detalle-pedido .detalle-items-tabla td:nth-child(3),
+.modal-detalle-pedido .detalle-items-tabla th:nth-child(4),
+.modal-detalle-pedido .detalle-items-tabla td:nth-child(4) {
+  text-align: right;
+  white-space: nowrap;
+}

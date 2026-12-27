@@ -8,6 +8,7 @@ import { Pedidos } from "../pages/Pedidos";
 import { NotFound } from "../pages/NotFound";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { Stock } from "../pages/Stock";
+import { MisPedidos } from "../pages/MisPedidos";
 
 export function AppRouter() {
   return (
@@ -69,6 +70,16 @@ export function AppRouter() {
           element={
             <ProtectedRoute rol="ventas">
               <Pedidos />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Vendedora */} 
+        <Route
+          path="/mis-pedidos"
+          element={
+            <ProtectedRoute rol="ventas">
+              <MisPedidos />
             </ProtectedRoute>
           }
         />

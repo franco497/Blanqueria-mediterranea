@@ -435,3 +435,209 @@ body:has(.pedidos-lista) .modal-footer {
   justify-content: flex-end;
   gap: var(--space-2);
 }
+
+/* ---------- Paginador ---------- */
+body:has(.pedidos-lista) .pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--pastel-border);
+}
+body:has(.pedidos-lista) .pagination-info {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--pastel-teal-text);
+  min-width: 100px;
+  text-align: center;
+}
+body:has(.pedidos-lista) .pagination .btn-outline:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------- Tabla de entregas (reutiliza estilos de stock-tabla) ---------- */
+body:has(.pedidos-lista) .stock-tabla-wrapper {
+  overflow-x: auto;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--pastel-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pastel);
+}
+body:has(.pedidos-lista) .stock-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+  font-size: 0.9rem;
+}
+body:has(.pedidos-lista) .stock-tabla,
+body:has(.pedidos-lista) .stock-tabla *,
+body:has(.pedidos-lista) .stock-tabla *::before,
+body:has(.pedidos-lista) .stock-tabla *::after {
+  box-sizing: border-box;
+}
+body:has(.pedidos-lista) .stock-tabla thead {
+  background: rgba(233, 243, 242, 0.9);
+}
+body:has(.pedidos-lista) .stock-tabla th {
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pastel-teal-text);
+  border-bottom: 1px solid var(--pastel-border);
+}
+body:has(.pedidos-lista) .stock-tabla td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--pastel-border);
+  color: var(--pastel-ink);
+  vertical-align: top;
+}
+body:has(.pedidos-lista) .stock-tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+body:has(.pedidos-lista) .stock-tabla tbody tr:hover {
+  background: rgba(233, 243, 242, 0.5);
+}
+
+/* Anchos de columna de entregas: Equipo 16% | Fecha 18% | Productos 38% | Total 14% | Nota 14% */
+body:has(.pedidos-lista) .entregas-tabla th:nth-child(1),
+body:has(.pedidos-lista) .entregas-tabla td:nth-child(1) {
+  width: 16%;
+  font-weight: 600;
+}
+body:has(.pedidos-lista) .entregas-tabla th:nth-child(2),
+body:has(.pedidos-lista) .entregas-tabla td:nth-child(2) {
+  width: 18%;
+  white-space: nowrap;
+}
+body:has(.pedidos-lista) .entregas-tabla th:nth-child(3),
+body:has(.pedidos-lista) .entregas-tabla td:nth-child(3) {
+  width: 38%;
+}
+body:has(.pedidos-lista) .entregas-tabla th.entregas-col-total,
+body:has(.pedidos-lista) .entregas-tabla td.entregas-col-total {
+  width: 14%;
+  text-align: right;
+  white-space: nowrap;
+}
+body:has(.pedidos-lista) .entregas-tabla th:nth-child(5),
+body:has(.pedidos-lista) .entregas-tabla td:nth-child(5) {
+  width: 14%;
+  color: var(--pastel-muted);
+  font-size: 0.85rem;
+}
+
+/* ---------- Filtros de entregas (vendedora + período) ---------- */
+body:has(.pedidos-lista) .entregas-filtros {
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+body:has(.pedidos-lista) .entregas-filtros .filtro-vendedora input[type="month"] {
+  width: 100%;
+  height: 42px;
+  padding: 0 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--pastel-teal-text);
+  background: var(--pastel-mint-soft);
+  border: 1.5px solid var(--pastel-border);
+  border-radius: var(--radius-pill);
+  outline: none;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+body:has(.pedidos-lista) .entregas-filtros .filtro-vendedora input[type="month"]:hover {
+  background: var(--pastel-mint);
+  border-color: var(--pastel-mint-deep);
+}
+body:has(.pedidos-lista) .entregas-filtros .filtro-vendedora input[type="month"]:focus {
+  background: var(--pastel-white);
+  border-color: var(--pastel-mint-deep);
+  box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.25);
+}
+
+/* ---------- Cards de liquidación ---------- */
+body:has(.pedidos-lista) .liquidacion-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+body:has(.pedidos-lista) .liquidacion-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: var(--space-4);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--pastel-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pastel);
+}
+body:has(.pedidos-lista) .liquidacion-card span {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pastel-muted);
+}
+body:has(.pedidos-lista) .liquidacion-card strong {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--pastel-teal-text);
+}
+body:has(.pedidos-lista) .liquidacion-card--saldo strong {
+  font-size: 1.35rem;
+}
+body:has(.pedidos-lista) .liquidacion-card--pendiente strong {
+  color: #a85555;
+}
+body:has(.pedidos-lista) .liquidacion-card--saldado strong {
+  color: #3f7a5c;
+}
+
+/* ---------- Subsección de entregas ---------- */
+body:has(.pedidos-lista) .entregas-subsection {
+  margin-bottom: var(--space-6);
+  padding: var(--space-4);
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--pastel-border);
+  border-radius: var(--radius-card);
+}
+body:has(.pedidos-lista) .entregas-subsection-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+body:has(.pedidos-lista) .subsection-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--pastel-teal-text);
+  margin: 0;
+}
+
+/* ---------- Tabla de entregas: columna acciones ---------- */
+body:has(.pedidos-lista) .entregas-tabla th.entregas-col-acciones,
+body:has(.pedidos-lista) .entregas-tabla td.entregas-col-acciones {
+  width: 140px;
+  text-align: center;
+  white-space: nowrap;
+}
+body:has(.pedidos-lista) .entregas-tabla td.entregas-col-acciones .btn-sm {
+  margin: 0 2px;
+}

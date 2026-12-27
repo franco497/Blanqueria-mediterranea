@@ -502,3 +502,73 @@ $$;
 
 REVOKE EXECUTE ON FUNCTION public.cancelar_pedido(uuid) FROM anon;
 GRANT EXECUTE ON FUNCTION public.cancelar_pedido(uuid) TO authenticated;
+
+-- 0008_entregas_vendedora.sql
+-- Tabla de entregas/pagos parciales de vendedoras al admin.
+-- Modelo: entrega a cuenta del período (pedido_id nullable).
+
+create table if not exists public.entregas_vendedora (
+  id uuid primary key default gen_random_uuid(),
+  vendedora text not null,
+  vendedora_id uuid references public.profiles(id) on delete set null,
+  pedido_id uuid references public.pedidos(id) on delete set null,
+  fecha_entrega date not null default current_date,
+  metodo text not null check (metodo in ('transferencia', 'efectivo')),
+  monto numeric(12,2) not null check (monto > 0),
+  nota text,
+  created_at timestamptz not null default now(),
+  created_by uuid references public.profiles(id) on delete set null
+);
+
+create index if not exists idx_entregas_vendedora_vendedora
+  on public.entregas_vendedora(vendedora);
+
+create index if not exists idx_entregas_vendedora_fecha
+  on public.entregas_vendedora(fecha_entrega);
+
+-- RLS
+alter table public.entregas_vendedora enable row level security;
+
+-- SELECT: admin ve todo; vendedora ve solo las suyas (por nombre o por id)
+drop policy if exists "entregas_select_admin" on public.entregas_vendedora;
+create policy "entregas_select_admin"
+  on public.entregas_vendedora
+  for select
+  to authenticated
+  using (
+    exists (
+      select 1 from public.profiles
+      where id = auth.uid() and rol = 'admin'
+    )
+  );
+
+drop policy if exists "entregas_select_vendedora" on public.entregas_vendedora;
+create policy "entregas_select_vendedora"
+  on public.entregas_vendedora
+  for select
+  to authenticated
+  using (
+    vendedora_id = auth.uid()
+    or vendedora = (
+      select nombre from public.profiles where id = auth.uid()
+    )
+  );
+
+-- INSERT/UPDATE/DELETE: solo admin
+drop policy if exists "entregas_write_admin" on public.entregas_vendedora;
+create policy "entregas_write_admin"
+  on public.entregas_vendedora
+  for all
+  to authenticated
+  using (
+    exists (
+      select 1 from public.profiles
+      where id = auth.uid() and rol = 'admin'
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.profiles
+      where id = auth.uid() and rol = 'admin'
+    )
+  );

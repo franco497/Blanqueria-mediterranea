@@ -206,11 +206,21 @@ export function Pedidos() {
         <AppHeader />
 
         <main className="page-content">
-          <h1 className="page-title">Pedir mercadería</h1>
-          <p className="page-subtitle">
-            Elegí las cantidades y enviá el pedido al depósito.
-          </p>
-
+          <div className="pedidos-title-row">
+            <div>
+              <h1 className="page-title">Pedir mercadería</h1>
+              <p className="page-subtitle">
+                Elegí las cantidades y enviá el pedido al depósito.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn-outline btn-sm"
+              onClick={() => navigate("/mis-pedidos")}
+            >
+              📋 Ver mi historial de ventas
+            </button>
+          </div>
           <div className="pedidos-grid">
             <section>
               <div className="pedidos-filtros">

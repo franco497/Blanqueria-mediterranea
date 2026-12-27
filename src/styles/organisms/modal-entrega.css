@@ -1,0 +1,48 @@
+/* src/styles/organisms/modal-entrega.css */
+/* Estilos específicos del modal de entrega. Reutiliza .modal-overlay,
+   .modal-content, .modal-header, etc. del CSS de pedidos-recibidos.
+   Este archivo solo agrega lo particular del formulario de entrega. */
+
+.modal-entrega .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.modal-entrega .form-field label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pastel-teal-text);
+  padding-left: 0.4rem;
+}
+.modal-entrega .form-field input,
+.modal-entrega .form-field select,
+.modal-entrega .form-field textarea {
+  width: 100%;
+  height: 42px;
+  padding: 0 1rem;
+  font-size: 0.9rem;
+  color: var(--pastel-ink);
+  background: var(--pastel-mint-soft);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-pill);
+  outline: none;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.modal-entrega .form-field textarea {
+  height: auto;
+  min-height: 60px;
+  padding: 0.6rem 1rem;
+  border-radius: 16px;
+}
+.modal-entrega .form-field input:focus,
+.modal-entrega .form-field select:focus,
+.modal-entrega .form-field textarea:focus {
+  background: var(--pastel-white);
+  border-color: var(--pastel-mint-deep);
+  box-shadow: 0 0 0 4px rgba(143, 186, 182, 0.25);
+}
