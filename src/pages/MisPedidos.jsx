@@ -183,9 +183,11 @@ export function MisPedidos() {
               />
             </div>
             <div className="filtro-categoria">
+              <br />
               <label htmlFor="filtro-estado-historial">
                 Filtrar por estado
               </label>
+              <br />
               <select
                 id="filtro-estado-historial"
                 value={filtroEstado}
@@ -198,6 +200,8 @@ export function MisPedidos() {
               </select>
             </div>
           </div>
+
+          <br />
 
           {/* Cards de liquidación */}
           <div className="liquidacion-cards">
@@ -344,6 +348,7 @@ export function MisPedidos() {
           {/* Entregas registradas (solo lectura) */}
           <section className="mis-pedidos-entregas">
             <h2 className="section-title">Entregas registradas</h2>
+            <br />
             <p className="muted small">
               Pagos que registró Clarisa a tu favor en este período.
             </p>

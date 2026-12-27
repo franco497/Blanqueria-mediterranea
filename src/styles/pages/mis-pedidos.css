@@ -247,3 +247,43 @@ body:has(.mis-pedidos-page) .mis-pedidos-tabla td.mis-pedidos-col-acciones {
   text-align: center;
   white-space: nowrap;
 }
+
+/* ---------- Cards de liquidación ---------- */
+body:has(.mis-pedidos-page) .liquidacion-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+body:has(.mis-pedidos-page) .liquidacion-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: var(--space-4);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--pastel-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pastel);
+}
+body:has(.mis-pedidos-page) .liquidacion-card span {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pastel-muted);
+}
+body:has(.mis-pedidos-page) .liquidacion-card strong {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--pastel-teal-text);
+}
+body:has(.mis-pedidos-page) .liquidacion-card--saldo strong {
+  font-size: 1.35rem;
+}
+body:has(.mis-pedidos-page) .liquidacion-card--pendiente strong {
+  color: #a85555;
+}
+body:has(.mis-pedidos-page) .liquidacion-card--saldado strong {
+  color: #3f7a5c;
+}
