@@ -23,6 +23,7 @@ import "./styles/organisms/navbar.css";
 import "./styles/organisms/footer.css";
 import "./styles/organisms/modal-entrega.css";
 import "./styles/organisms/modal-detalle-pedido.css";
+import "./styles/organisms/modal-nueva-categoria.css";
 
 // Templates
 import "./styles/templates/auth-layout.css";
