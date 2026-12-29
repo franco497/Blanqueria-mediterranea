@@ -514,3 +514,16 @@ body:has(.pedidos-page) .pedidos-title-row {
   flex-wrap: wrap;
   margin-bottom: var(--space-4);
 }
+
+/* ---------- Estado deshabilitado del select de categoría ---------- */
+body:has(.pedidos-page) .filtro-categoria select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: rgba(233, 243, 242, 0.6);
+}
+body:has(.pedidos-page) .filtro-aviso {
+  margin-top: 0.3rem;
+  padding-left: 0.4rem;
+  color: var(--pastel-muted);
+  font-style: italic;
+}
