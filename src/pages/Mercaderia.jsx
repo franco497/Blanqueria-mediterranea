@@ -102,6 +102,9 @@ export function Mercaderia() {
     return lista;
   }, [productos, categoriasPorId]);
 
+  const busquedaActiva = busqueda.trim().length > 0;
+  const categoriaActiva = categoriaFiltro !== "todas";
+
   const productosFiltrados = useMemo(() => {
     const termino = busqueda.trim().toLowerCase();
 
@@ -454,6 +457,7 @@ export function Mercaderia() {
                         id="categoria-filtro"
                         value={categoriaFiltro}
                         onChange={(e) => setCategoriaFiltro(e.target.value)}
+                        disabled={busquedaActiva}
                       >
                         <option value="todas">Todas las categorías</option>
                         {categoriasParaFiltro.map((cat) => (
@@ -462,6 +466,11 @@ export function Mercaderia() {
                           </option>
                         ))}
                       </select>
+                      {busquedaActiva && (
+                        <p className="muted small filtro-aviso">
+                          Limpiá la búsqueda para filtrar por categoría.
+                        </p>
+                      )}
                     </div>
                   </div>
 
