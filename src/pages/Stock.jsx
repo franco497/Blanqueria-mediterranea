@@ -6,6 +6,7 @@ import { BackButton } from "../components/BackButton";
 import { Footer } from "../components/Footer";
 import { usePagination } from "../hooks/usePagination";
 import { AppHeader } from "../components/AppHeader";
+import { listarCategoriasActivas } from "../services/categoriasService";
 
 const ESTADOS_STOCK = [
   { value: "todos", label: "📋 Todos" },
@@ -21,6 +22,7 @@ export function Stock() {
   const { signOut, profile } = useAuth();
 
   const [productos, setProductos] = useState([]);
+  const [categoriasActivas, setCategoriasActivas] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [mensaje, setMensaje] = useState(null);
   const [busqueda, setBusqueda] = useState("");
@@ -35,7 +37,7 @@ export function Stock() {
     try {
       const { data, error } = await supabase
         .from("productos")
-        .select("id, nombre, categoria, stock, precio")
+        .select("id, nombre, categoria, categoria_id, stock, precio")
         .order("nombre");
       if (error) throw error;
       setProductos(data ?? []);
@@ -47,24 +49,58 @@ export function Stock() {
     }
   }
 
+  async function cargarCategorias() {
+    try {
+      const data = await listarCategoriasActivas();
+      setCategoriasActivas(data);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
   useEffect(() => {
-    if (rol === "admin") cargar();
+    if (rol === "admin") {
+      cargar();
+      cargarCategorias();
+    }
   }, [rol]);
 
-  // Categorías únicas
-  const categorias = useMemo(() => {
-    const set = new Set(productos.map((p) => p.categoria || "Sin categoría"));
-    return [...set].sort();
-  }, [productos]);
+  // Mapa id → nombre para mostrar en tabla y modal
+  const categoriasPorId = useMemo(() => {
+    const map = new Map();
+    categoriasActivas.forEach((c) => map.set(c.id, c.nombre));
+    // Fallback: categorías de productos que no estén en activas
+    productos.forEach((p) => {
+      if (p.categoria_id && !map.has(p.categoria_id) && p.categoria) {
+        map.set(p.categoria_id, p.categoria);
+      }
+    });
+    return map;
+  }, [categoriasActivas, productos]);
+
+  // Categorías para el filtro: activas + las que tengan productos
+  const categoriasParaFiltro = useMemo(() => {
+    const ids = new Set();
+    productos.forEach((p) => {
+      if (p.categoria_id) ids.add(p.categoria_id);
+    });
+    const lista = [];
+    ids.forEach((id) => {
+      const nombre = categoriasPorId.get(id);
+      if (nombre) lista.push({ id, nombre });
+    });
+    lista.sort((a, b) => a.nombre.localeCompare(b.nombre));
+    return lista;
+  }, [productos, categoriasPorId]);
+
+  const busquedaActiva = busqueda.trim().length > 0;
 
   // Productos filtrados
   const productosFiltrados = useMemo(() => {
     let filtrados = [...productos];
 
     if (filtroCategoria !== "todas") {
-      filtrados = filtrados.filter(
-        (p) => (p.categoria || "Sin categoría") === filtroCategoria,
-      );
+      filtrados = filtrados.filter((p) => p.categoria_id === filtroCategoria);
     }
 
     if (filtroEstado === "con-stock") {
@@ -112,6 +148,13 @@ export function Stock() {
     if (stock === 0) return { clase: "agotado", texto: "❌ Agotado" };
     if (stock <= 5) return { clase: "bajo", texto: "⚠️ Bajo stock" };
     return { clase: "ok", texto: "✅ Con stock" };
+  }
+
+  function nombreCategoria(p) {
+    if (p.categoria_id) {
+      return categoriasPorId.get(p.categoria_id) ?? "Sin categoría";
+    }
+    return p.categoria || "Sin categoría";
   }
 
   function abrirAjuste(p) {
@@ -215,14 +258,20 @@ export function Stock() {
                 id="stock-categoria-filtro"
                 value={filtroCategoria}
                 onChange={(e) => setFiltroCategoria(e.target.value)}
+                disabled={busquedaActiva}
               >
                 <option value="todas">Todas las categorías</option>
-                {categorias.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
+                {categoriasParaFiltro.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.nombre}
                   </option>
                 ))}
               </select>
+              {busquedaActiva && (
+                <p className="muted small filtro-aviso">
+                  Limpiá la búsqueda para filtrar por categoría.
+                </p>
+              )}
             </div>
 
             <div className="filtro-categoria">
@@ -279,7 +328,7 @@ export function Stock() {
                             {p.nombre}
                           </td>
                           <td data-label="Categoría">
-                            {p.categoria || "Sin categoría"}
+                            {nombreCategoria(p)}
                           </td>
                           <td
                             className={`stock-col-stock stock-stock--${estado.clase}`}
@@ -357,8 +406,7 @@ export function Stock() {
                   <strong>Producto:</strong> {productoEditando.nombre}
                 </p>
                 <p className="modal-field">
-                  <strong>Categoría:</strong>{" "}
-                  {productoEditando.categoria || "Sin categoría"}
+                  <strong>Categoría:</strong> {nombreCategoria(productoEditando)}
                 </p>
                 <p className="modal-field">
                   <strong>Stock actual:</strong> {productoEditando.stock || 0}

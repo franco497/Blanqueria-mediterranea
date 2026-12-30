@@ -352,7 +352,7 @@ export function MisPedidos() {
             <p className="muted small">
               Pagos que registró Clarisa a tu favor en este período.
             </p>
-
+            <br />
             {cargandoEntregas ? (
               <p className="muted">Cargando entregas…</p>
             ) : entregas.length === 0 ? (

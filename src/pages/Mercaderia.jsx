@@ -7,18 +7,19 @@ import {
   borrarImagen,
   formatearPrecio,
 } from "../lib/productos";
-import { agruparPorCategoria } from "../lib/categorias";
 import { ProductImage } from "../components/ProductImage";
 import { BackButton } from "../components/BackButton";
 import { Footer } from "../components/Footer";
 import { usePagination } from "../hooks/usePagination";
 import { AppHeader } from "../components/AppHeader";
+import { ModalNuevaCategoria } from "../components/ModalNuevaCategoria";
+import { listarCategoriasActivas } from "../services/categoriasService";
 
 const vacio = {
   id: null,
   nombre: "",
   descripcion: "",
-  categoria: "",
+  categoria_id: null,
   codigo: "",
   stock: "0",
   precio: "0",
@@ -30,6 +31,7 @@ const PRODUCTOS_POR_PAGINA = 6;
 export function Mercaderia() {
   const rol = useRol("admin");
   const [productos, setProductos] = useState([]);
+  const [categoriasActivas, setCategoriasActivas] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
   const [form, setForm] = useState(vacio);
@@ -38,6 +40,7 @@ export function Mercaderia() {
   const [mensaje, setMensaje] = useState(null);
   const [categoriaFiltro, setCategoriaFiltro] = useState("todas");
   const [busqueda, setBusqueda] = useState("");
+  const [modalNuevaCategoria, setModalNuevaCategoria] = useState(false);
   const formRef = useRef(null);
 
   async function cargar() {
@@ -54,24 +57,60 @@ export function Mercaderia() {
     }
   }
 
+  async function cargarCategorias() {
+    try {
+      const data = await listarCategoriasActivas();
+      setCategoriasActivas(data);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
   useEffect(() => {
-    if (rol === "admin") cargar();
+    if (rol === "admin") {
+      cargar();
+      cargarCategorias();
+    }
   }, [rol]);
 
-  const categorias = useMemo(() => {
-    const set = new Set(productos.map((p) => p.categoria || "Sin categoría"));
-    return [...set].sort();
-  }, [productos]);
+  // Mapa id → nombre para mostrar en cards y filtro
+  const categoriasPorId = useMemo(() => {
+    const map = new Map();
+    categoriasActivas.forEach((c) => map.set(c.id, c.nombre));
+    // También incluimos categorías de productos que no estén en activas
+    // (por ejemplo, si una categoría se desactivó pero tiene productos viejos)
+    productos.forEach((p) => {
+      if (p.categoria_id && !map.has(p.categoria_id) && p.categoria) {
+        map.set(p.categoria_id, p.categoria);
+      }
+    });
+    return map;
+  }, [categoriasActivas, productos]);
 
-  const grupos = agruparPorCategoria(productos);
+  // Categorías para el filtro: activas + las que tengan productos (aunque estén inactivas)
+  const categoriasParaFiltro = useMemo(() => {
+    const ids = new Set();
+    productos.forEach((p) => {
+      if (p.categoria_id) ids.add(p.categoria_id);
+    });
+    const lista = [];
+    ids.forEach((id) => {
+      const nombre = categoriasPorId.get(id);
+      if (nombre) lista.push({ id, nombre });
+    });
+    lista.sort((a, b) => a.nombre.localeCompare(b.nombre));
+    return lista;
+  }, [productos, categoriasPorId]);
+
+  const busquedaActiva = busqueda.trim().length > 0;
+  const categoriaActiva = categoriaFiltro !== "todas";
 
   const productosFiltrados = useMemo(() => {
     const termino = busqueda.trim().toLowerCase();
 
     return productos.filter((p) => {
       const matchCategoria =
-        categoriaFiltro === "todas" ||
-        (p.categoria || "Sin categoría") === categoriaFiltro;
+        categoriaFiltro === "todas" || p.categoria_id === categoriaFiltro;
 
       if (!matchCategoria) return false;
       if (!termino) return true;
@@ -112,7 +151,7 @@ export function Mercaderia() {
       const fila = {
         nombre: form.nombre.trim(),
         descripcion: form.descripcion.trim(),
-        categoria: form.categoria.trim() || "Sin categoría",
+        categoria_id: form.categoria_id || null,
         codigo: form.codigo.trim() || null,
         stock: Number(form.stock) || 0,
         precio: Number(form.precio) || 0,
@@ -166,7 +205,7 @@ export function Mercaderia() {
       id: p.id,
       nombre: p.nombre,
       descripcion: p.descripcion ?? "",
-      categoria: p.categoria ?? "",
+      categoria_id: p.categoria_id ?? null,
       codigo: p.codigo ?? "",
       stock: String(p.stock),
       precio: String(p.precio),
@@ -177,6 +216,13 @@ export function Mercaderia() {
       formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       formRef.current?.querySelector("#nombre")?.focus({ preventScroll: true });
     });
+  }
+
+  function onCategoriaCreada(cat) {
+    setCategoriasActivas((prev) => [...prev, cat]);
+    setForm((f) => ({ ...f, categoria_id: cat.id }));
+    setModalNuevaCategoria(false);
+    setMensaje({ tipo: "ok", texto: `Categoría "${cat.nombre}" creada.` });
   }
 
   if (rol !== "admin") return null;
@@ -213,20 +259,33 @@ export function Mercaderia() {
 
                 <div className="form-field">
                   <label htmlFor="categoria">Categoría</label>
-                  <input
-                    id="categoria"
-                    list="categorias-mercaderia"
-                    value={form.categoria}
-                    onChange={(e) =>
-                      setForm({ ...form, categoria: e.target.value })
-                    }
-                    placeholder="Sábanas"
-                  />
-                  <datalist id="categorias-mercaderia">
-                    {[...grupos.keys()].map((c) => (
-                      <option key={c} value={c} />
-                    ))}
-                  </datalist>
+                  <div className="categoria-select-row">
+                    <select
+                      id="categoria"
+                      value={form.categoria_id ?? ""}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          categoria_id: e.target.value || null,
+                        })
+                      }
+                    >
+                      <option value="">Sin categoría</option>
+                      {categoriasActivas.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.nombre}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      className="btn-secondary btn-sm"
+                      onClick={() => setModalNuevaCategoria(true)}
+                      title="Crear nueva categoría"
+                    >
+                      + Nueva
+                    </button>
+                  </div>
                 </div>
 
                 <div className="form-field">
@@ -398,14 +457,20 @@ export function Mercaderia() {
                         id="categoria-filtro"
                         value={categoriaFiltro}
                         onChange={(e) => setCategoriaFiltro(e.target.value)}
+                        disabled={busquedaActiva}
                       >
                         <option value="todas">Todas las categorías</option>
-                        {categorias.map((cat) => (
-                          <option key={cat} value={cat}>
-                            {cat}
+                        {categoriasParaFiltro.map((cat) => (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.nombre}
                           </option>
                         ))}
                       </select>
+                      {busquedaActiva && (
+                        <p className="muted small filtro-aviso">
+                          Limpiá la búsqueda para filtrar por categoría.
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -438,9 +503,10 @@ export function Mercaderia() {
                                   {formatearPrecio(Number(p.precio))}
                                 </span>
                               </div>
-                              {p.categoria ? (
+                              {p.categoria_id ? (
                                 <p className="muted small">
-                                  Categoría: {p.categoria}
+                                  Categoría:{" "}
+                                  {categoriasPorId.get(p.categoria_id) ?? "—"}
                                 </p>
                               ) : null}
                               {p.codigo ? (
@@ -502,6 +568,13 @@ export function Mercaderia() {
           </div>
         </main>
         <Footer />
+
+        {modalNuevaCategoria ? (
+          <ModalNuevaCategoria
+            onClose={() => setModalNuevaCategoria(false)}
+            onCreada={onCategoriaCreada}
+          />
+        ) : null}
       </div>
     </div>
   );

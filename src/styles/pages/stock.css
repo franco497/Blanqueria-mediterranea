@@ -444,3 +444,16 @@ body:has(.stock-page) .modal-footer {
   justify-content: flex-end;
   gap: var(--space-2);
 }
+
+/* ---------- Estado deshabilitado del select de categoría ---------- */
+body:has(.stock-page) .filtro-categoria select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: rgba(233, 243, 242, 0.6);
+}
+body:has(.stock-page) .filtro-aviso {
+  margin-top: 0.3rem;
+  padding-left: 0.4rem;
+  color: var(--pastel-muted);
+  font-style: italic;
+}

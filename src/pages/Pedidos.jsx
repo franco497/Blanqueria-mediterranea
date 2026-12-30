@@ -8,6 +8,7 @@ import { ProductImage } from "../components/ProductImage";
 import { Footer } from "../components/Footer";
 import { usePagination } from "../hooks/usePagination";
 import { AppHeader } from "../components/AppHeader";
+import { listarCategoriasActivas } from "../services/categoriasService";
 
 const WHATSAPP_NUMERO = "5493465506227"; // ajustá si cambia
 const PRODUCTOS_POR_PAGINA = 6; // 2 columnas x 3 filas
@@ -18,6 +19,7 @@ export function Pedidos() {
   const navigate = useNavigate();
 
   const [productos, setProductos] = useState([]);
+  const [categoriasActivas, setCategoriasActivas] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [cantidades, setCantidades] = useState({});
   const [nota, setNota] = useState("");
@@ -43,20 +45,51 @@ export function Pedidos() {
         setIsLoading(false);
       }
     })();
+    (async () => {
+      try {
+        const data = await listarCategoriasActivas();
+        setCategoriasActivas(data);
+      } catch (e) {
+        console.error(e);
+      }
+    })();
   }, [rol]);
 
-  const categorias = useMemo(() => {
-    const set = new Set(productos.map((p) => p.categoria || "Sin categoría"));
-    return [...set].sort();
-  }, [productos]);
+  // Mapa id → nombre para mostrar en filtro
+  const categoriasPorId = useMemo(() => {
+    const map = new Map();
+    categoriasActivas.forEach((c) => map.set(c.id, c.nombre));
+    productos.forEach((p) => {
+      if (p.categoria_id && !map.has(p.categoria_id) && p.categoria) {
+        map.set(p.categoria_id, p.categoria);
+      }
+    });
+    return map;
+  }, [categoriasActivas, productos]);
+
+  // Categorías para el filtro: activas + las que tengan productos
+  const categoriasParaFiltro = useMemo(() => {
+    const ids = new Set();
+    productos.forEach((p) => {
+      if (p.categoria_id) ids.add(p.categoria_id);
+    });
+    const lista = [];
+    ids.forEach((id) => {
+      const nombre = categoriasPorId.get(id);
+      if (nombre) lista.push({ id, nombre });
+    });
+    lista.sort((a, b) => a.nombre.localeCompare(b.nombre));
+    return lista;
+  }, [productos, categoriasPorId]);
+
+  const busquedaActiva = busqueda.trim().length > 0;
 
   const productosFiltrados = useMemo(() => {
     const termino = busqueda.trim().toLowerCase();
 
     return productos.filter((p) => {
       const matchCategoria =
-        categoriaFiltro === "todas" ||
-        (p.categoria || "Sin categoría") === categoriaFiltro;
+        categoriaFiltro === "todas" || p.categoria_id === categoriaFiltro;
 
       if (!matchCategoria) return false;
       if (!termino) return true;
@@ -258,14 +291,20 @@ export function Pedidos() {
                     id="categoria-filtro"
                     value={categoriaFiltro}
                     onChange={(e) => setCategoriaFiltro(e.target.value)}
+                    disabled={busquedaActiva}
                   >
                     <option value="todas">Todas las categorías</option>
-                    {categorias.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
+                    {categoriasParaFiltro.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.nombre}
                       </option>
                     ))}
                   </select>
+                  {busquedaActiva && (
+                    <p className="muted small filtro-aviso">
+                      Limpiá la búsqueda para filtrar por categoría.
+                    </p>
+                  )}
                 </div>
               </div>
 
