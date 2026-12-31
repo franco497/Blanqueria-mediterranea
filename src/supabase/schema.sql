@@ -12,12 +12,14 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   rol TEXT NOT NULL DEFAULT 'ventas' CHECK (rol IN ('admin','ventas')),
   email TEXT,
   activo BOOLEAN NOT NULL DEFAULT true,
+  telefono TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- Si la tabla ya existía sin las columnas nuevas, agregarlas
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS email TEXT;
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS activo BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS telefono TEXT;
 
 -- Copiar el email de auth.users a profiles para los usuarios existentes
 UPDATE public.profiles p
@@ -34,20 +36,21 @@ CREATE POLICY "perfiles_select" ON public.profiles
 GRANT SELECT ON public.profiles TO authenticated;
 GRANT ALL ON public.profiles TO service_role;
 
--- Trigger: crear profile al crear usuario en Auth (con email y activo)
+-- Trigger: crear profile al crear usuario en Auth (con email, activo y telefono)
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER SET search_path = public
 AS $$
 BEGIN
-  INSERT INTO public.profiles (id, nombre, rol, email, activo)
+  INSERT INTO public.profiles (id, nombre, rol, email, activo, telefono)
   VALUES (
     NEW.id,
     COALESCE(NEW.raw_user_meta_data->>'nombre', NEW.email),
     COALESCE(NEW.raw_user_meta_data->>'rol', 'ventas'),
     NEW.email,
-    true
+    true,
+    NULLIF(TRIM(NEW.raw_user_meta_data->>'telefono'), '')
   )
   ON CONFLICT (id) DO UPDATE
   SET email = EXCLUDED.email;
@@ -99,7 +102,7 @@ CREATE POLICY "productos_write_admin" ON public.productos
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.pedidos (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  vendedora TEXT NOT NULL DEFAULT 'Vendedoras',
+  vendedora TEXT NOT NULL DEFAULT 'Vendedora',
   vendedora_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
   nota TEXT NOT NULL DEFAULT '',
   estado TEXT NOT NULL DEFAULT 'pendiente'
@@ -209,6 +212,9 @@ DECLARE
 BEGIN
   IF _uid IS NULL THEN
     RAISE EXCEPTION 'No autenticado';
+  END IF;
+  IF jsonb_typeof(_items) <> 'array' THEN
+    RAISE EXCEPTION 'Los items deben ser un array';
   END IF;
   IF jsonb_array_length(_items) = 0 THEN
     RAISE EXCEPTION 'El pedido está vacío';
@@ -352,7 +358,49 @@ REVOKE EXECUTE ON FUNCTION public.actualizar_pedido(uuid, jsonb) FROM anon;
 GRANT EXECUTE ON FUNCTION public.actualizar_pedido(uuid, jsonb) TO authenticated;
 
 -- ------------------------------------------------------------
--- 7. VENDEDORAS AUTORIZADAS (para hook Before User Created)
+-- 7. FUNCIÓN cancelar_pedido (devuelve stock y borra el pedido)
+-- ------------------------------------------------------------
+DROP FUNCTION IF EXISTS public.cancelar_pedido(uuid);
+
+CREATE OR REPLACE FUNCTION public.cancelar_pedido(_pedido_id uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  _item record;
+  _devueltos int := 0;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pedidos WHERE id = _pedido_id) THEN
+    RAISE EXCEPTION 'Pedido no encontrado';
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND rol = 'admin') THEN
+    RAISE EXCEPTION 'Solo el admin puede cancelar pedidos';
+  END IF;
+
+  FOR _item IN
+    SELECT producto_id, cantidad FROM pedido_items WHERE pedido_id = _pedido_id
+  LOOP
+    IF _item.producto_id IS NOT NULL THEN
+      UPDATE productos SET stock = stock + _item.cantidad, updated_at = now()
+      WHERE id = _item.producto_id;
+      _devueltos := _devueltos + 1;
+    END IF;
+  END LOOP;
+
+  DELETE FROM pedidos WHERE id = _pedido_id;
+
+  RETURN jsonb_build_object('ok', true, 'productosDevueltos', _devueltos);
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.cancelar_pedido(uuid) FROM anon;
+GRANT EXECUTE ON FUNCTION public.cancelar_pedido(uuid) TO authenticated;
+
+-- ------------------------------------------------------------
+-- 8. VENDEDORAS AUTORIZADAS (para hook Before User Created)
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.vendedoras_autorizadas (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -370,6 +418,7 @@ CREATE POLICY "autorizadas_admin" ON public.vendedoras_autorizadas
   WITH CHECK (EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND rol = 'admin'));
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.vendedoras_autorizadas TO authenticated;
+GRANT ALL ON public.vendedoras_autorizadas TO service_role;
 
 -- Función del hook (opcional para demo)
 CREATE OR REPLACE FUNCTION public.hook_restringir_signup(event JSONB)
@@ -402,10 +451,12 @@ END;
 $$;
 
 -- ------------------------------------------------------------
--- 8. STORAGE (bucket productos)
+-- 9. STORAGE (bucket productos)
 -- ------------------------------------------------------------
--- El bucket se crea desde el Dashboard (Storage → New bucket → "productos", público)
--- Estas políticas asumen que el bucket ya existe.
+-- Crear el bucket si no existe (idempotente)
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('productos', 'productos', true)
+ON CONFLICT (id) DO NOTHING;
 
 -- SELECT: cualquiera puede ver las imágenes (bucket público)
 DROP POLICY IF EXISTS "productos bucket select" ON storage.objects;
@@ -447,132 +498,85 @@ CREATE POLICY "permitir_delete_productos" ON storage.objects
   FOR DELETE TO authenticated USING (bucket_id = 'productos');
 
 -- ------------------------------------------------------------
--- 9. LIMPIEZA: tabla vendedoras obsoleta (migrada a profiles)
+-- 10. LIMPIEZA: tabla vendedoras obsoleta (migrada a profiles)
 -- ------------------------------------------------------------
-DROP TABLE IF EXISTS public.vendedoras;
+DROP TABLE IF EXISTS public.vendedoras CASCADE;
 
 -- ------------------------------------------------------------
--- 10. NOTA: Creación del bucket productos
+-- 11. ENTREGAS_VENDEDORA (0008_entregas_vendedora.sql)
 -- ------------------------------------------------------------
--- El bucket se crea desde el Dashboard (Storage → New bucket → "productos", público).
--- O por SQL:
--- INSERT INTO storage.buckets (id, name, public)
--- VALUES ('productos', 'productos', true)
--- ON CONFLICT (id) DO NOTHING;
-
-DROP FUNCTION IF EXISTS public.cancelar_pedido(uuid);
-
-CREATE OR REPLACE FUNCTION public.cancelar_pedido(_pedido_id uuid)
-RETURNS jsonb
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-DECLARE
-  _item record;
-  _devueltos int := 0;
-BEGIN
-  -- Verificar que el pedido existe
-  IF NOT EXISTS (SELECT 1 FROM pedidos WHERE id = _pedido_id) THEN
-    RAISE EXCEPTION 'Pedido no encontrado';
-  END IF;
-
-  -- Verificar que el usuario es admin
-  IF NOT EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND rol = 'admin') THEN
-    RAISE EXCEPTION 'Solo el admin puede cancelar pedidos';
-  END IF;
-
-  -- Recorrer los items y devolver stock
-  FOR _item IN
-    SELECT producto_id, cantidad FROM pedido_items WHERE pedido_id = _pedido_id
-  LOOP
-    IF _item.producto_id IS NOT NULL THEN
-      UPDATE productos SET stock = stock + _item.cantidad, updated_at = now()
-      WHERE id = _item.producto_id;
-      _devueltos := _devueltos + 1;
-    END IF;
-  END LOOP;
-
-  -- Eliminar el pedido (los items se borran por CASCADE)
-  DELETE FROM pedidos WHERE id = _pedido_id;
-
-  RETURN jsonb_build_object('ok', true, 'productosDevueltos', _devueltos);
-END;
-$$;
-
-REVOKE EXECUTE ON FUNCTION public.cancelar_pedido(uuid) FROM anon;
-GRANT EXECUTE ON FUNCTION public.cancelar_pedido(uuid) TO authenticated;
-
--- 0008_entregas_vendedora.sql
--- Tabla de entregas/pagos parciales de vendedoras al admin.
--- Modelo: entrega a cuenta del período (pedido_id nullable).
-
-create table if not exists public.entregas_vendedora (
-  id uuid primary key default gen_random_uuid(),
-  vendedora text not null,
-  vendedora_id uuid references public.profiles(id) on delete set null,
-  pedido_id uuid references public.pedidos(id) on delete set null,
-  fecha_entrega date not null default current_date,
-  metodo text not null check (metodo in ('transferencia', 'efectivo')),
-  monto numeric(12,2) not null check (monto > 0),
-  nota text,
-  created_at timestamptz not null default now(),
-  created_by uuid references public.profiles(id) on delete set null
+CREATE TABLE IF NOT EXISTS public.entregas_vendedora (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  vendedora TEXT NOT NULL,
+  vendedora_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
+  pedido_id UUID REFERENCES public.pedidos(id) ON DELETE SET NULL,
+  fecha_entrega DATE NOT NULL DEFAULT CURRENT_DATE,
+  metodo TEXT NOT NULL CHECK (metodo IN ('transferencia', 'efectivo')),
+  monto NUMERIC(12,2) NOT NULL CHECK (monto > 0),
+  nota TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  created_by UUID REFERENCES public.profiles(id) ON DELETE SET NULL
 );
 
-create index if not exists idx_entregas_vendedora_vendedora
-  on public.entregas_vendedora(vendedora);
+CREATE INDEX IF NOT EXISTS idx_entregas_vendedora_vendedora
+  ON public.entregas_vendedora(vendedora);
 
-create index if not exists idx_entregas_vendedora_fecha
-  on public.entregas_vendedora(fecha_entrega);
+CREATE INDEX IF NOT EXISTS idx_entregas_vendedora_fecha
+  ON public.entregas_vendedora(fecha_entrega);
 
--- RLS
-alter table public.entregas_vendedora enable row level security;
+ALTER TABLE public.entregas_vendedora ENABLE ROW LEVEL SECURITY;
 
--- SELECT: admin ve todo; vendedora ve solo las suyas (por nombre o por id)
-drop policy if exists "entregas_select_admin" on public.entregas_vendedora;
-create policy "entregas_select_admin"
-  on public.entregas_vendedora
-  for select
-  to authenticated
-  using (
-    exists (
-      select 1 from public.profiles
-      where id = auth.uid() and rol = 'admin'
+DROP POLICY IF EXISTS "entregas_select_admin" ON public.entregas_vendedora;
+CREATE POLICY "entregas_select_admin"
+  ON public.entregas_vendedora
+  FOR SELECT
+  TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.profiles
+      WHERE id = auth.uid() AND rol = 'admin'
     )
   );
 
-drop policy if exists "entregas_select_vendedora" on public.entregas_vendedora;
-create policy "entregas_select_vendedora"
-  on public.entregas_vendedora
-  for select
-  to authenticated
-  using (
+DROP POLICY IF EXISTS "entregas_select_vendedora" ON public.entregas_vendedora;
+CREATE POLICY "entregas_select_vendedora"
+  ON public.entregas_vendedora
+  FOR SELECT
+  TO authenticated
+  USING (
     vendedora_id = auth.uid()
-    or vendedora = (
-      select nombre from public.profiles where id = auth.uid()
+    OR vendedora = (
+      SELECT nombre FROM public.profiles WHERE id = auth.uid()
     )
   );
 
--- INSERT/UPDATE/DELETE: solo admin
-drop policy if exists "entregas_write_admin" on public.entregas_vendedora;
-create policy "entregas_write_admin"
-  on public.entregas_vendedora
-  for all
-  to authenticated
-  using (
-    exists (
-      select 1 from public.profiles
-      where id = auth.uid() and rol = 'admin'
+DROP POLICY IF EXISTS "entregas_write_admin" ON public.entregas_vendedora;
+CREATE POLICY "entregas_write_admin"
+  ON public.entregas_vendedora
+  FOR ALL
+  TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.profiles
+      WHERE id = auth.uid() AND rol = 'admin'
     )
   )
-  with check (
-    exists (
-      select 1 from public.profiles
-      where id = auth.uid() and rol = 'admin'
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM public.profiles
+      WHERE id = auth.uid() AND rol = 'admin'
     )
   );
 
-// para que no falle el insert a la tabla entrega_vendedoras
+-- GRANT necesario para que el insert no falle con "permission denied"
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.entregas_vendedora TO authenticated;
+GRANT ALL ON TABLE public.entregas_vendedora TO service_role;
 
-grant select, insert, update, delete on table public.entregas_vendedora to authenticated;
+-- ------------------------------------------------------------
+-- 12. NOTAS
+-- ------------------------------------------------------------
+-- - El bucket "productos" se crea en el paso 9 (INSERT INTO storage.buckets).
+-- - El hook "Before User Created" debe registrarse manualmente en:
+--     Dashboard → Authentication → Hooks → Before User Created → public.hook_restringir_signup
+-- - La columna profiles.telefono se agrega en el paso 1.
+-- - La tabla vendedoras (vieja) se elimina en el paso 10 con CASCADE.
