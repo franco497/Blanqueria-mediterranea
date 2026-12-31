@@ -28,6 +28,9 @@ export function ModalDetallesVendedora({ vendedora, onClose }) {
             <strong>Email:</strong> {vendedora.email || "—"}
           </p>
           <p className="modal-field">
+            <strong>Teléfono:</strong> {vendedora.telefono || "—"}
+          </p>
+          <p className="modal-field">
             <strong>Fecha de creación:</strong> {fechaCreacion}
           </p>
           <p className="modal-field">

@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase";
 export function ModalEditarVendedora({ vendedora, onClose, onGuardado }) {
   const [nombre, setNombre] = useState(vendedora.nombre || "");
   const [email, setEmail] = useState(vendedora.email || "");
+  const [telefono, setTelefono] = useState(vendedora.telefono || "");
   const [guardando, setGuardando] = useState(false);
   const [mensaje, setMensaje] = useState(null);
 
@@ -23,6 +24,7 @@ export function ModalEditarVendedora({ vendedora, onClose, onGuardado }) {
             id: vendedora.id,
             nombre: nombre.trim(),
             email: email.trim(),
+            telefono: telefono.trim() || null,
           },
         },
       );
@@ -68,6 +70,16 @@ export function ModalEditarVendedora({ vendedora, onClose, onGuardado }) {
               placeholder="maria@blanqueria.com"
               autoComplete="username"
               required
+            />
+          </div>
+          <div className="form-field">
+            <label>Teléfono (opcional)</label>
+            <input
+              type="tel"
+              value={telefono}
+              onChange={(e) => setTelefono(e.target.value)}
+              placeholder="3465 50-6227"
+              autoComplete="tel"
             />
           </div>
           {mensaje && (

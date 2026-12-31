@@ -14,6 +14,7 @@ export function Equipo() {
   const [vendedoras, setVendedoras] = useState([]);
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
+  const [telefono, setTelefono] = useState("");
   const [password, setPassword] = useState("");
   const [mensaje, setMensaje] = useState(null);
   const [creando, setCreando] = useState(false);
@@ -24,7 +25,7 @@ export function Equipo() {
   async function cargarVendedoras() {
     const { data } = await supabase
       .from("profiles")
-      .select("id, nombre, rol, email, created_at, activo")
+      .select("id, nombre, rol, email, created_at, activo, telefono")
       .eq("rol", "ventas")
       .order("nombre");
     setVendedoras(data ?? []);
@@ -34,7 +35,6 @@ export function Equipo() {
     if (rol === "admin") cargarVendedoras();
   }, [rol]);
 
-  // Filtrar por estado
   const vendedorasFiltradas = useMemo(() => {
     if (filtroEstado === "activos") {
       return vendedoras.filter((v) => v.activo !== false);
@@ -50,16 +50,48 @@ export function Equipo() {
     setCreando(true);
     setMensaje(null);
     try {
+      const { data: existente } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("email", email.trim())
+        .maybeSingle();
+      if (existente) {
+        setMensaje({
+          tipo: "error",
+          texto:
+            "Ese email ya pertenece a otro usuario. Probá con uno distinto.",
+        });
+        setCreando(false);
+        return;
+      }
       const { data, error } = await supabase.functions.invoke(
         "crear-vendedora",
         {
-          body: { nombre: nombre.trim(), email: email.trim(), password },
+          body: {
+            nombre: nombre.trim(),
+            email: email.trim(),
+            password,
+            telefono: telefono.trim() || null,
+          },
         },
       );
-      if (error) throw error;
+      if (error) {
+        // Intentar leer el body del error (Response) para obtener el mensaje real
+        let mensajeReal = error.message;
+        try {
+          if (error.context && typeof error.context.json === "function") {
+            const body = await error.context.json();
+            if (body?.error) mensajeReal = body.error;
+          }
+        } catch {
+          // si no se pudo parsear, dejamos error.message
+        }
+        throw new Error(mensajeReal);
+      }
       setMensaje({ tipo: "ok", texto: "Vendedor/a creado correctamente." });
       setNombre("");
       setEmail("");
+      setTelefono("");
       setPassword("");
       await cargarVendedoras();
     } catch (err) {
@@ -138,6 +170,16 @@ export function Equipo() {
                 />
               </div>
               <div className="form-field">
+                <label>Teléfono (opcional)</label>
+                <input
+                  type="tel"
+                  value={telefono}
+                  onChange={(e) => setTelefono(e.target.value)}
+                  placeholder="3465 50-6227"
+                  autoComplete="tel"
+                />
+              </div>
+              <div className="form-field">
                 <label>Contraseña</label>
                 <input
                   type="password"
@@ -160,9 +202,6 @@ export function Equipo() {
           </section>
 
           <section>
-            {/*  <h2 className="section-title">Equipo</h2> */}
-
-            {/* Filtro por estado */}
             <div className="filtro-estado">
               <label htmlFor="filtro-estado">Filtrar por estado</label>
               <select
